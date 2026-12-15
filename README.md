@@ -29,8 +29,15 @@ Refer to the [literature](#literature) for more information.
   - Accelerated-Jacobi
   - Chebyshev
   - Multistep
-- Support for V- and W-Cycles
-
+- Separate channel counts for the solution `u` (`n_chan_u`) and the data `f` (`n_chan_f`)
+- Multigrid cycles (`cycle=`):
+  - `'down'` (default): as in the paper, each level smooths, then projects `u` and restricts `f`
+    to the next coarser level, and the classifier reads the coarsest `u`
+  - `'v'`, `'w'`, `'f'`: V-, W- and F-cycles that prolong the coarse-grid correction back with a
+    learned transposed convolution and post-smooth, so the classifier reads the finest `u`.
+    Every visit to a level reuses its smoothers, so all three have the same parameters.
+    `n_post_iter` sets the post-smoothing steps per level (default: the pre-smoothing ones) and
+    `n_cycles` repeats the cycle with shared weights.
 
 ## Usage
 
@@ -39,7 +46,7 @@ from mgnet.model import mgnet, MGNet
 import torch
 
 supported_smoothers = MGNet.supported_smoothers()
-print(f'{supported_smoothers=}')
+print(f'{supported_smoothers=} {MGNet.supported_cycles()=}')
 n_image_chan = 3
 batch_size = 1
 image_width = 28
@@ -51,7 +58,8 @@ model = mgnet(smoother=supported_smoothers[0],
               n_chan_u=128,
               n_chan_f=128,
               n_classes=10,
-              n_iter=[2,2,2,2]
+              n_iter=[2,2,2,2],
+              cycle='v',  # or 'down' (default), 'w', 'f'
               )
 x = torch.rand((batch_size, n_image_chan, image_width, image_height))
 y = model(x)
@@ -118,6 +126,18 @@ flowchart TD;
 Install dependencies:
 ```shell
 uv sync --dev
+```
+On an Intel GPU, install PyTorch's XPU build instead of the default (CUDA) one. It needs
+Intel's GPU driver with Level Zero:
+```shell
+uv sync --group xpu
+```
+`mgnet.model.default_device()` returns the available accelerator (XPU, CUDA, MPS) or the CPU,
+and the training script uses it unless `--device` is given.
+
+Run the unit tests:
+```shell
+uv run python -m unittest tests/test_model.py
 ```
 Run inference test (default values already set. Use `--help` option for help):  
 ```shell

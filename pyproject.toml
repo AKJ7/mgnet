@@ -49,6 +49,33 @@ dev = [
     "torchvision>=0.25.0",
     "torchviz>=0.0.3",
 ]
+# Intel GPUs: `uv sync --group xpu` installs PyTorch's XPU build instead of the default one.
+xpu = [
+    "torch>=2.10.0",
+    "torchvision>=0.25.0",
+    # Listed so it comes from the XPU index too: uv applies sources to direct dependencies only.
+    "triton-xpu; sys_platform == 'linux' or sys_platform == 'win32'",
+]
+
+# NVIDIA GPUs (and the default without a group): PyTorch from PyPI.
+cuda = [
+    "torch>=2.10.0",
+    "torchvision>=0.25.0",
+]
+
+[tool.uv]
+# The two groups use different PyTorch builds, so uv locks them separately.
+conflicts = [[{ group = "xpu" }, { group = "cuda" }]]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-xpu", group = "xpu" }]
+torchvision = [{ index = "pytorch-xpu", group = "xpu" }]
+triton-xpu = [{ index = "pytorch-xpu", group = "xpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.9.18,<0.10.0", "uv-dynamic-versioning"]

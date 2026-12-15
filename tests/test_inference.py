@@ -12,13 +12,13 @@ from pathlib import Path
 import sys
 from typing import Dict, List
 from dataset import MGNetDataset
-from mgnet.model import mgnet, MGNet
+from mgnet.model import mgnet, MGNet, default_device
 from utils import list_optimizers, is_interactive
 from torchviz import make_dot
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
+_DEFAULT_DEVICE = default_device().type
 transform_train = transforms.Compose(
     [
         transforms.RandomCrop(32, padding=4),
