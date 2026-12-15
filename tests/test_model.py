@@ -9,7 +9,18 @@ import unittest
 
 import torch
 
-from mgnet.model import MGNet, default_device, mgnet
+import math
+
+from mgnet.model import (
+    ChebyshevSchedule,
+    MGBlockChebyshev4Smoother,
+    MGBlockChebyshevPolySmoother,
+    MGBlockMinimalResidualSmoother,
+    MGBlockRedBlackGaussSeidelSmoother,
+    MGNet,
+    default_device,
+    mgnet,
+)
 
 
 def _model(smoother: str, n_chan_u: int = 8, n_chan_f: int = 8, n_iter=(2, 2, 2), **kwargs) -> MGNet:
@@ -44,7 +55,7 @@ class TestMGNet(unittest.TestCase):
                     self.assertTrue(torch.isfinite(y).all())
 
     def test_smoother_parameters_get_gradients(self) -> None:
-        names = {'damped_jacobi': 'acceleration', 'chebyshev': '.w', 'multistep': 'coef'}
+        names = {'damped_jacobi': 'acceleration', 'chebyshev': '.w', 'multistep': 'coef', 'chebyshev_poly': 'logit_rho', 'chebyshev_bounded': '.a'}
         for smoother, suffix in names.items():
             with self.subTest(smoother=smoother):
                 model = _model(smoother)
@@ -182,6 +193,135 @@ class TestMGNet(unittest.TestCase):
                     y = model(x)
                     self.assertEqual(y.device.type, device.type)
                     self.assertTrue(torch.isfinite(y).all())
+
+    def test_chebyshev_schedule_reproduces_the_chebyshev_polynomial(self) -> None:
+        # Run the semi-iteration on a linear base iteration e <- T e whose eigenvalues fill
+        # [-rho, rho]: after k steps the error must be T_k(lambda / rho) / T_k(1 / rho) e_0.
+        for rho in (0.3, 0.7, 0.95):
+            schedule = ChebyshevSchedule(rho)
+            lam = torch.linspace(-rho, rho, 41, dtype=torch.float64)
+            e_old = e = torch.ones_like(lam)
+            for k in range(1, 9):
+                w = schedule.omega(k - 1).double().detach()
+                e, e_old = w * (lam * e) + (1 - w) * e_old, e
+                with self.subTest(rho=rho, k=k):
+                    expected = torch.cos(k * torch.arccos(lam / rho)) / math.cosh(k * math.acosh(1 / rho))
+                    torch.testing.assert_close(e, expected, rtol=1e-4, atol=1e-6)
+                    # The Chebyshev bound beats k plain steps, whose error is rho^k.
+                    self.assertLess(float(e.abs().max()), rho**k + 1e-12)
+
+    def test_chebyshev_factors_stay_in_range_and_converge(self) -> None:
+        for rho in (0.1, 0.5, 0.9, 0.99):
+            schedule = ChebyshevSchedule(rho)
+            factors = [float(schedule.omega(k).detach()) for k in range(200)]
+            with self.subTest(rho=rho):
+                self.assertEqual(factors[0], 1.0)
+                self.assertTrue(all(1.0 <= w < 2.0 for w in factors))
+                rho = float(schedule.rho)
+                self.assertAlmostEqual(factors[-1], 2 / (1 + math.sqrt(1 - rho**2)), places=4)
+        with self.assertRaises(ValueError):
+            ChebyshevSchedule(1.0)
+
+    def test_chebyshev_poly_shares_one_schedule_per_level(self) -> None:
+        model = _model('chebyshev_poly', n_iter=(3, 2, 2), cycle='v')
+        schedules = []
+        for level, layer in enumerate(model.mg_blocks):
+            blocks = [m for m in layer if isinstance(m, MGBlockChebyshevPolySmoother)]
+            if level < len(model.post_blocks):
+                blocks += list(model.post_blocks[level])
+            with self.subTest(level=level):
+                self.assertEqual(len({id(b.schedule) for b in blocks}), 1)
+            schedules.append(blocks[0].schedule)
+        self.assertEqual(len({id(s) for s in schedules}), 3)
+        rhos = [n for n, _ in model.named_parameters() if n.endswith('logit_rho')]
+        self.assertEqual(len(rhos), 3)
+
+    def test_chebyshev_poly_first_steps_are_jacobi(self) -> None:
+        # With one step per level, every step has w_1 = 1 and the network is the Jacobi one.
+        torch.manual_seed(4)
+        jacobi = _model('jacobi', n_iter=(1, 1, 1)).eval()
+        torch.manual_seed(4)
+        poly = _model('chebyshev_poly', n_iter=(1, 1, 1)).eval()
+        torch.testing.assert_close(jacobi(self.x), poly(self.x))
+
+    def test_minimal_residual_never_increases_the_residual(self) -> None:
+        model = _model('minimal_residual', n_iter=(4, 4, 4))
+        _train_step(model, self.x)
+        for training in (True, False):
+            model.train(training)
+            norms = []
+            hooks = [
+                block.register_forward_hook(
+                    lambda m, inp, out: norms.append(
+                        ((inp[0][2] - m.A(inp[0][0])).flatten(1).norm(dim=1), (out[2] - m.A(out[0])).flatten(1).norm(dim=1))
+                    )
+                )
+                for layer in model.mg_blocks
+                for block in layer
+                if isinstance(block, MGBlockMinimalResidualSmoother)
+            ]
+            with torch.no_grad():
+                model(self.x)
+            for h in hooks:
+                h.remove()
+            self.assertEqual(len(norms), 12)
+            for before, after in norms:
+                with self.subTest(training=training):
+                    self.assertTrue(bool((after <= before * (1 + 1e-4) + 1e-6).all()))
+
+    def test_minimal_residual_carries_the_exact_residual(self) -> None:
+        A = torch.nn.Conv2d(8, 8, 3, padding=1, bias=False).double()
+        first = MGBlockMinimalResidualSmoother(A, 8, 8, index=0).double().eval()
+        second = MGBlockMinimalResidualSmoother(A, 8, 8, index=1).double().eval()
+        u, f = torch.rand(2, 8, 6, 6, dtype=torch.float64), torch.rand(2, 8, 6, 6, dtype=torch.float64)
+        u1, r1, _ = first((u, u, f))
+        torch.testing.assert_close(r1, f - A(u1))
+        u2, r2, _ = second((u1, r1, f))
+        torch.testing.assert_close(r2, f - A(u2))
+
+    def test_chebyshev4_reduces_the_smoothing_measure_by_one_over_2k_plus_1(self) -> None:
+        # Linear problem: A = diag(lambda), lambda in (0, 1], S(r) = r. After k steps the error is
+        # p_k(lambda) e_0 with max |lambda p_k(lambda)| = 1 / (2k + 1) and |p_k| <= 1.
+        lam = torch.linspace(1e-4, 1.0, 4001, dtype=torch.float64)
+        e, d = torch.ones_like(lam), None
+        for i in range(10):
+            momentum, scale = MGBlockChebyshev4Smoother.coefficients(i)
+            s = lam * e
+            d = scale * s if i == 0 else momentum * d + scale * s
+            e = e - d
+            with self.subTest(k=i + 1):
+                self.assertAlmostEqual(float((lam * e).abs().max()), 1 / (2 * i + 3), places=4)
+                self.assertLessEqual(float(e.abs().max()), 1.0)
+
+    def test_red_black_mask_and_parameters(self) -> None:
+        mask = MGBlockRedBlackGaussSeidelSmoother.red_mask(torch.zeros(1, 1, 3, 4))
+        expected = torch.tensor([[1, 0, 1, 0], [0, 1, 0, 1], [1, 0, 1, 0]], dtype=torch.float32)
+        torch.testing.assert_close(mask[0, 0], expected)
+        self.assertEqual(_model('red_black_gs').parameters_count, _model('jacobi').parameters_count)
+
+    def test_red_black_black_pixels_see_the_new_red_values(self) -> None:
+        # Undo the ordering (both colours from the old residual) and the result must change.
+        torch.manual_seed(5)
+        A = torch.nn.Conv2d(4, 4, 3, padding=1, bias=False)
+        block = MGBlockRedBlackGaussSeidelSmoother(A, 4, 4).eval()
+        u, f = torch.rand(1, 4, 6, 6), torch.rand(1, 4, 6, 6) * 3
+        out, _, _ = block((u, u, f))
+        correction = torch.relu(block.batch_normB(block.B(torch.relu(block.batch_normA(f - A(u))))))
+        torch.testing.assert_close(out * block.red_mask(u), (u + correction) * block.red_mask(u))
+        self.assertFalse(torch.allclose(out, u + correction))
+
+    def test_bounded_chebyshev_starts_as_jacobi_and_stays_in_range(self) -> None:
+        torch.manual_seed(6)
+        jacobi = _model('jacobi').eval()
+        torch.manual_seed(6)
+        bounded = _model('chebyshev_bounded').eval()
+        torch.testing.assert_close(jacobi(self.x), bounded(self.x))
+        for name, p in bounded.named_parameters():
+            if name.endswith('.a'):
+                p.data.fill_(50.0)
+        for block in (m for layer in bounded.mg_blocks for m in layer if hasattr(m, 'weight') and callable(m.weight)):
+            self.assertLess(float(block.weight()), 2.0 + 1e-6)
+            self.assertGreater(float(block.weight()), 0.0)
 
     def test_chebyshev_starts_as_jacobi(self) -> None:
         torch.manual_seed(1)

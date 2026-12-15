@@ -27,7 +27,14 @@ Refer to the [literature](#literature) for more information.
 - Support for various types of smoothers: 
   - Jacobi
   - Accelerated-Jacobi
-  - Chebyshev
+  - Chebyshev-like (`chebyshev`): a free extrapolation factor per step
+  - Bounded Chebyshev-like (`chebyshev_bounded`): the same, with the factor kept in (0, 2)
+  - Chebyshev semi-iteration (`chebyshev_poly`): factors from the Chebyshev recurrence, with one
+    learned spectral bound per level
+  - Fourth-kind Chebyshev (`chebyshev4`): Lottes' polynomial smoother, with fixed factors
+  - Minimal residual (`minimal_residual`): a per-input step length that never lets the residual
+    `f - A u` grow
+  - Red-black Gauss-Seidel (`red_black_gs`): checkerboard half-steps, twice the convolutions
   - Multistep
 - Separate channel counts for the solution `u` (`n_chan_u`) and the data `f` (`n_chan_f`)
 - Multigrid cycles (`cycle=`):

@@ -3,7 +3,8 @@ MGNet model in PyTorch.
 
 This code is based on
 [1] `MgNet: A Unified Framework of Multigrid and Convolutional Neural Network` by Juncai He, Jinchao Xu
-[2] `Iterative Solutions of Large Sparse Systems of Equations` by Wolfgang Hackbusch
+[2] `Iterative Solution of Large Sparse Systems of Equations` by Wolfgang Hackbusch, 2nd ed., Springer 2016
+[3] `Optimal polynomial smoothers for multigrid V-cycles` by James Lottes
 
 LICENSE:
     MIT License
@@ -74,7 +75,7 @@ class MGBlockJacobiSmoother(nn.Module):
     """
     Smoother based on the Jacobi algorithm.
 
-    Refer to [2]{Chapter 3.2.2} or [1]{6}
+    Refer to [2]{Section 3.2.2} or [1]{6}
     """
 
     def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
@@ -106,7 +107,7 @@ class MGBlockDampedJacobiSmoother(MGBlockJacobiSmoother):
     the correction after the batch normalization: scaling before it would have no effect, since
     batch normalization divides out any positive factor.
 
-    See: [2]{Chapter 5.2 and 5.2.2}
+    See: [2]{Sections 5.2 and 5.2.2}
     """
 
     def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
@@ -152,7 +153,7 @@ class MGBlockMultiStepSmoother(nn.Module):
     The iterates are passed along in the middle element of the tuple; a tensor there (from the
     network's input or from a restriction) starts a new history.
 
-    Refer to [2]{Chapter 8.2.1} or [1]{6}
+    Refer to [2]{Section 8.2.1} or [1]{6}
     """
 
     def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int):
@@ -187,7 +188,10 @@ class MGBlockChebyshevSmoother(nn.Module):
     With w = 1 (its initial value) it is the Jacobi smoother. The first step of a level has no
     earlier iterate, so u^{k-1} = u^k there.
 
-    Refer to [2]{Chapter 8.3.3} or [1]{6}
+    Each step learns its own, unconstrained w, so the steps do not follow the Chebyshev
+    recurrence; MGBlockChebyshevPolySmoother does.
+
+    Refer to [2]{Sections 2.2.8 and 8.3.8 (two-step iterations)} or [1]{6}
     """
 
     def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
@@ -204,9 +208,243 @@ class MGBlockChebyshevSmoother(nn.Module):
         u, u_old, f = x
         out = f - self.A(u)
         out = torch.relu(self.batch_normA(out))
-        out = self.w * (u + torch.relu(self.batch_normB(self.B(out)))) + (1 - self.w) * u_old
+        w = self.weight()
+        out = w * (u + torch.relu(self.batch_normB(self.B(out)))) + (1 - w) * u_old
         out = (out, u, f)
         return out
+
+    def weight(self) -> torch.Tensor:
+        return self.w
+
+
+class MGBlockBoundedChebyshevSmoother(MGBlockChebyshevSmoother):
+    """
+    MGBlockChebyshevSmoother with its factor kept in (0, 2): w = 2 sigmoid(a), starting at w = 1
+    (the Jacobi smoother).
+
+    The two-step iteration is stable for w in (0, 2). Below 1 it damps the step towards the
+    previous iterate, above 1 it extrapolates. Weight decay on `a` pulls w towards 1, not 0.
+    """
+
+    def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
+        super().__init__(A, n_chan_f=n_chan_f, n_chan_u=n_chan_u, index=index)
+        del self.w
+        self.a = nn.Parameter(torch.zeros(1))
+
+    def weight(self) -> torch.Tensor:
+        return 2 * torch.sigmoid(self.a)
+
+
+class MGBlockChebyshev4Smoother(nn.Module):
+    """
+    Fourth-kind Chebyshev polynomial smoother (Lottes, "Optimal polynomial smoothers for
+    multigrid V-cycles", [3]):
+        d^0 = 4/3 S(r^0),
+        d^i = (2i - 1) / (2i + 3) d^{i-1} + (8i + 4) / (2i + 3) S(r^i),   u^{i+1} = u^i + d^i,
+    with S the Jacobi-type correction of MGBlockJacobiSmoother standing in for the scaled
+    preconditioner M^{-1} / lambda_max. For a linear S whose spectrum lies in (0, 1], k steps
+    reduce lambda * error by a factor 1 / (2k + 1) uniformly: a smoother that needs no lower
+    eigenvalue bound and no learned schedule.
+
+    The previous correction d^{i-1} travels in the middle element of the tuple. The first step of
+    a level (index 0) ignores it, so it also restarts after a restriction or for post-smoothing.
+    Batch normalization in S can rescale the constants; the momentum factors (2i - 1) / (2i + 3)
+    are what make it a fourth-kind Chebyshev iteration.
+    """
+
+    def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
+        super().__init__()
+        self.A = A
+        self.B = nn.Conv2d(n_chan_f, n_chan_u, kernel_size=3, padding=1, stride=1, bias=False)
+        self.batch_normA = nn.BatchNorm2d(num_features=A.weight.size(0))
+        self.batch_normB = nn.BatchNorm2d(num_features=self.B.weight.size(0))
+        self.index = index
+
+    @staticmethod
+    def coefficients(index: int) -> Tuple[float, float]:
+        """(momentum, correction) factors of step `index`"""
+        if index == 0:
+            return 0.0, 4.0 / 3.0
+        return (2 * index - 1) / (2 * index + 3), (8 * index + 4) / (2 * index + 3)
+
+    def forward(
+        self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u, d_old, f = x
+        correction = torch.relu(self.batch_normB(self.B(torch.relu(self.batch_normA(f - self.A(u))))))
+        momentum, scale = self.coefficients(self.index)
+        d = scale * correction if self.index == 0 else momentum * d_old + scale * correction
+        return u + d, d, f
+
+
+class MGBlockMinimalResidualSmoother(nn.Module):
+    """
+    Minimal-residual smoother: the Jacobi-type correction d = S(r) with, per input, the step
+    length that minimizes the new residual:
+        q = A d,   alpha = <r, q> / <q, q>,   u <- u + alpha d,   r <- r - alpha q.
+    Since alpha = 0 is admissible, ||f - A u|| never grows (in exact arithmetic), whatever S has
+    learned; alpha may be negative or below 1, so the step can change sign or damp.
+
+    A is linear without bias, so the new residual is r - alpha q exactly. It travels to the
+    level's next step in the middle element of the tuple, which therefore computes A only once
+    (on d), like the Jacobi smoother. The first step of a level (index 0) computes r = f - A u.
+
+    [2]{Section 9.4} uses the residual r itself as the search direction; this smoother uses the learned
+    correction S(r) instead, as the gradient method does with other basic iterations in [2]{Section 9.2.4}.
+    The monotone decrease of ||r|| holds either way; [2]{Theorem 9.28} adds a convergence rate when
+    A + A^H > 0.
+    """
+
+    def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0, eps: float = 1e-12):
+        super().__init__()
+        self.A = A
+        self.B = nn.Conv2d(n_chan_f, n_chan_u, kernel_size=3, padding=1, stride=1, bias=False)
+        self.batch_normA = nn.BatchNorm2d(num_features=A.weight.size(0))
+        self.batch_normB = nn.BatchNorm2d(num_features=self.B.weight.size(0))
+        self.index = index
+        self.eps = eps
+
+    def forward(
+        self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u, r, f = x
+        if self.index == 0:
+            r = f - self.A(u)
+        d = torch.relu(self.batch_normB(self.B(torch.relu(self.batch_normA(r)))))
+        q = self.A(d)
+        alpha = (r * q).flatten(1).sum(1) / (q * q).flatten(1).sum(1).clamp_min(self.eps)
+        alpha = alpha.view(-1, *([1] * (u.dim() - 1)))
+        return u + alpha * d, r - alpha * q, f
+
+
+class MGBlockRedBlackGaussSeidelSmoother(nn.Module):
+    """
+    Red-black (checkerboard) Gauss-Seidel-type smoother: one step updates the red pixels
+    ((i + j) even) from the current residual, recomputes the residual, then updates the black
+    pixels from it, so the black update sees the new red values. Both half-steps use the same
+    correction S (shared B and batch normalizations), so it has the parameters of the Jacobi
+    smoother and twice its convolutions.
+
+    It is exact Gauss-Seidel ordering for a 5-point stencil only: the learned 3x3 convolutions also
+    couple diagonal neighbours, which have the same colour.
+
+    Refer to [2]{Section 3.2.3 (chequer-board Gauss-Seidel) and Fig. 1.2}
+    """
+
+    def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
+        super().__init__()
+        self.A = A
+        self.B = nn.Conv2d(n_chan_f, n_chan_u, kernel_size=3, padding=1, stride=1, bias=False)
+        self.batch_normA = nn.BatchNorm2d(num_features=A.weight.size(0))
+        self.batch_normB = nn.BatchNorm2d(num_features=self.B.weight.size(0))
+
+    @staticmethod
+    def red_mask(u: torch.Tensor) -> torch.Tensor:
+        """1 on the red pixels ((i + j) even) of u's grid, 0 on the black ones, shape (1, 1, H, W)"""
+        height, width = u.shape[-2:]
+        i = torch.arange(height, device=u.device)[:, None]
+        j = torch.arange(width, device=u.device)[None, :]
+        return ((i + j) % 2 == 0).to(u.dtype)[None, None]
+
+    def forward(
+        self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u, _, f = x
+        red = self.red_mask(u)
+        for mask in (red, 1 - red):
+            correction = torch.relu(self.batch_normB(self.B(torch.relu(self.batch_normA(f - self.A(u))))))
+            u = u + mask * correction
+        return u, u, f
+
+
+class ChebyshevSchedule(nn.Module):
+    """
+    Extrapolation factors of the Chebyshev semi-iteration on one grid level.
+
+    For a base iteration whose spectral radius is at most rho (real eigenvalues in [-rho, rho]),
+    the Chebyshev semi-iteration u^{k+1} = w_{k+1} (u^k + S(f - A u^k)) + (1 - w_{k+1}) u^{k-1}
+    uses
+        w_1 = 1,  w_2 = 2 / (2 - rho^2),  w_{k+1} = 1 / (1 - rho^2 w_k / 4),
+    which makes the error after k steps T_k(T / rho) / T_k(1 / rho) times the initial one, T_k the
+    Chebyshev polynomial of degree k: the smallest maximum over [-rho, rho] of any polynomial
+    method. All factors lie in [1, 2) and follow from rho alone, which is learned as
+    rho = sigmoid(logit_rho), so it stays in (0, 1).
+
+    One schedule is shared by all smoothers of a level (pre- and post-smoothing).
+
+    These are the factors sigma_m of the three-term recursion [2]{(8.31)} for the spectral interval
+    [-rho, rho] ([2]{Conclusion 8.27(a) and Exercise 8.28(b)}): an optimal polynomial for the error.
+    [2]{Section 11.8.1} points out that a smoother should minimise ||A P(S)|| instead, which
+    MGBlockChebyshev4Smoother does ([3]).
+
+    Refer to [2]{Section 8.3.4}
+    """
+
+    def __init__(self, rho: float = 0.5):
+        super().__init__()
+        if not 0.0 < rho < 1.0:
+            raise ValueError(f'rho must be in (0, 1), got {rho}')
+        self.logit_rho = nn.Parameter(torch.logit(torch.tensor(float(rho))))
+
+    @property
+    def rho(self) -> torch.Tensor:
+        return torch.sigmoid(self.logit_rho)
+
+    def omega(self, step: int) -> torch.Tensor:
+        """
+        Extrapolation factor of step `step` (0 for the first step of a level, whose factor is 1)
+        """
+        rho2 = self.rho.square()
+        w = torch.ones((), dtype=rho2.dtype, device=rho2.device)
+        for k in range(step):
+            w = 2 / (2 - rho2) if k == 0 else 1 / (1 - rho2 * w / 4)
+        return w
+
+
+class MGBlockChebyshevPolySmoother(nn.Module):
+    """
+    Chebyshev semi-iterative smoother whose extrapolation factors follow the Chebyshev recurrence:
+    u^{k+1} = w_{k+1} (u^k + S(f - A u^k)) + (1 - w_{k+1}) u^{k-1},
+    with S the Jacobi-type correction of MGBlockJacobiSmoother and w_{k+1} from the level's
+    ChebyshevSchedule. The level's steps thus form a Chebyshev polynomial, with one learned
+    spectral bound rho per level instead of one free factor per step.
+
+    The first step of a level (or of its post-smoothing) has w_1 = 1 and is a Jacobi step. Since
+    S is nonlinear (batch normalization and ReLU), the polynomial's optimality holds for its
+    linear part only.
+
+    Refer to [2]{Section 8.3.4} or [1]{6}
+    """
+
+    # MGNet creates one per level and passes it to each of that level's smoothers as level_state.
+    LEVEL_STATE = ChebyshevSchedule
+
+    def __init__(
+        self,
+        A: nn.Conv2d,
+        n_chan_f: int,
+        n_chan_u: int,
+        index: int = 0,
+        level_state: Optional[ChebyshevSchedule] = None,
+    ):
+        super().__init__()
+        self.A = A
+        self.B = nn.Conv2d(n_chan_f, n_chan_u, kernel_size=3, padding=1, stride=1, bias=False)
+        self.batch_normA = nn.BatchNorm2d(num_features=A.weight.size(0))
+        self.batch_normB = nn.BatchNorm2d(num_features=self.B.weight.size(0))
+        self.index = index
+        self.schedule = level_state if level_state is not None else ChebyshevSchedule()
+
+    def forward(
+        self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u, u_old, f = x
+        out = torch.relu(self.batch_normA(f - self.A(u)))
+        out = u + torch.relu(self.batch_normB(self.B(out)))
+        if self.index > 0:
+            w = self.schedule.omega(self.index).to(out.dtype)
+            out = w * out + (1 - w) * u_old
+        return out, u, f
 
 
 class MGBlockProjection(nn.Module):
@@ -217,7 +455,10 @@ class MGBlockProjection(nn.Module):
     restriction of f. In a V-, W- or F-cycle, MGBlockProlongation brings the coarse-grid
     correction back.
 
-    Refer to [2]{Chapter 11.1.3} and [1]{Chapter 6}
+    It plays the part of the coarse approximation x~_{l-1} in the nonlinear two-grid method of
+    [2]{Section 11.9.5.3}.
+
+    Refer to [2]{Sections 11.1.4 and 11.9.5.3} and [1]{Chapter 6}
     """
 
     def __init__(self, n_chan_u: int):
@@ -240,7 +481,10 @@ class MGBlockRestriction(nn.Module):
     Its output carries the coarse u as the previous iterate as well, so the next level's
     smoothers start a fresh history.
 
-    Refer to [2]{Chapter 11.1.4} and [1]{6}
+    With b~_{l-1} = A^{l+1} u^{l+1}, this is the coarse right-hand side of the nonlinear two-grid
+    method of [2]{Section 11.9.5.3} with s = 1.
+
+    Refer to [2]{Sections 11.1.4 and 11.9.5.3} and [1]{6}
     """
 
     def __init__(self, A_old: nn.Conv2d, n_chan_u: int, n_chan_f: int):
@@ -269,7 +513,10 @@ class MGBlockProlongation(nn.Module):
     prolonged. P is a learned transposed convolution; it is linear and has no normalization, since
     the correction is signed and should shrink to zero as the coarse problem is solved.
 
-    Refer to [2]{Chapter 11.1.5 and 11.6}
+    This is the coarse-grid correction x <- x - p (xi - x~) / s of the nonlinear two-grid method in
+    [2]{Section 11.9.5.3}, with s = 1 and x~ = Pi u^l.
+
+    Refer to [2]{Sections 11.1.3, 11.1.5 and 11.9.5.3}
     """
 
     def __init__(self, n_chan_u: int):
@@ -286,6 +533,11 @@ class MGNet(nn.Module):
         'jacobi': MGBlockJacobiSmoother,
         'multistep': MGBlockMultiStepSmoother,
         'chebyshev': MGBlockChebyshevSmoother,
+        'chebyshev_poly': MGBlockChebyshevPolySmoother,
+        'chebyshev_bounded': MGBlockBoundedChebyshevSmoother,
+        'chebyshev4': MGBlockChebyshev4Smoother,
+        'minimal_residual': MGBlockMinimalResidualSmoother,
+        'red_black_gs': MGBlockRedBlackGaussSeidelSmoother,
         'damped_jacobi': MGBlockDampedJacobiSmoother,
     }
 
@@ -347,12 +599,20 @@ class MGNet(nn.Module):
         self.n_cycles = n_cycles
         self.mg_blocks = nn.Sequential()
         A = nn.Conv2d(self.n_chan_u, self.n_chan_f, kernel_size=3, stride=1, padding=1, bias=False)
-        level_operators = []
+        level_operators, level_states = [], []
         for l, smooth_count in enumerate(n_iter):
             last_layer = l == (len(n_iter) - 1)
             level_operators.append(A)
+            # Smoothers with a LEVEL_STATE (the Chebyshev schedule) share one per level.
+            level_state = self._smoother.LEVEL_STATE() if hasattr(self._smoother, 'LEVEL_STATE') else None
+            level_states.append(level_state)
             layer, A_l_1 = self._make_layer(
-                self.n_chan_u, self.n_chan_f, smooth_count=smooth_count, A=A, only_smooth=last_layer
+                self.n_chan_u,
+                self.n_chan_f,
+                smooth_count=smooth_count,
+                A=A,
+                only_smooth=last_layer,
+                level_state=level_state,
             )
             A = A_l_1
             self.mg_blocks.add_module(f'layer{l}', layer)
@@ -369,7 +629,13 @@ class MGNet(nn.Module):
                 self.post_blocks.append(
                     nn.Sequential(
                         *(
-                            self._smoother(level_operators[l], n_chan_f=self.n_chan_f, n_chan_u=self.n_chan_u, index=i)
+                            self._smoother(
+                                level_operators[l],
+                                n_chan_f=self.n_chan_f,
+                                n_chan_u=self.n_chan_u,
+                                index=i,
+                                **self._level_kwargs(level_states[l]),
+                            )
                             for i in range(count)
                         )
                     )
@@ -434,9 +700,13 @@ class MGNet(nn.Module):
 
         Pre-smooth, restrict to the coarser grid, cycle there (once for V, twice for W, an F-cycle
         then a V-cycle for F), prolong the coarse correction, post-smooth. The coarsest level only
-        smooths. Every visit to a level reuses that level's smoothers.
+        smooths; [2]{(11.33a)} solves exactly there instead. Every visit to a level reuses that level's
+        smoothers.
 
-        Refer to [2]{Chapter 11.1 and 11.6}
+        V and W are the multigrid iteration [2]{(11.33)} with gamma = 1 and gamma = 2, in the nonlinear
+        form of [2]{Section 11.9.5.3}. The F-cycle is not described in [2].
+
+        Refer to [2]{Section 11.4.1}
         :param level: Grid level, 0 being the finest
         :param u: Initial solution on this level
         :param f: Right-hand side on this level
@@ -465,13 +735,23 @@ class MGNet(nn.Module):
         u, _, _ = self.post_blocks[level]((u, u, f))
         return u
 
+    @staticmethod
+    def _level_kwargs(level_state: Optional[nn.Module]) -> dict:
+        return {} if level_state is None else {'level_state': level_state}
+
     def _make_layer(
-        self, n_chan_u: int, n_chan_f: int, smooth_count: int, A: nn.Conv2d, only_smooth: bool = False
+        self,
+        n_chan_u: int,
+        n_chan_f: int,
+        smooth_count: int,
+        A: nn.Conv2d,
+        only_smooth: bool = False,
+        level_state: Optional[nn.Module] = None,
     ) -> Tuple[nn.Sequential, nn.Conv2d]:
         restriction_block = None
         layer = nn.Sequential()
         for i in range(smooth_count):
-            block = self._smoother(A, n_chan_f=n_chan_f, n_chan_u=n_chan_u, index=i)
+            block = self._smoother(A, n_chan_f=n_chan_f, n_chan_u=n_chan_u, index=i, **self._level_kwargs(level_state))
             layer.append(block)
         if not only_smooth:
             projection_block = MGBlockProjection(n_chan_u)
