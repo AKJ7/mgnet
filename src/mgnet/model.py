@@ -11,9 +11,11 @@ LICENSE:
     Copyright (c) 2022 AKJ7
 """
 
+import math
 from typing import List, Optional, Tuple, Any
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch import Tensor
 from torch.hub import load_state_dict_from_url
 import logging
@@ -78,6 +80,14 @@ class MGBlockJacobiSmoother(nn.Module):
     Refer to [2]{Section 3.2.2} or [1]{6}
     """
 
+    # A step that carries no state to the next one, so a level's steps can run in reverse order
+    # (MGNet's symmetric_post).
+    REVERSIBLE = True
+
+    def step_factor(self) -> torch.Tensor | float:
+        """Factor of the correction S(r) in u <- u + factor * S(r) (for the Fourier analysis)"""
+        return 1.0
+
     def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
         super().__init__()
         self.A = A
@@ -123,6 +133,9 @@ class MGBlockDampedJacobiSmoother(MGBlockJacobiSmoother):
         out = u + self.acceleration.sigmoid() * torch.relu(self.batch_normB(self.B(out)))
         out = (out, out, f)
         return out
+
+    def step_factor(self) -> torch.Tensor:
+        return self.acceleration.sigmoid().reshape(())
 
 
 class MGMultiStepLayer(nn.Module):
@@ -331,6 +344,8 @@ class MGBlockRedBlackGaussSeidelSmoother(nn.Module):
     Refer to [2]{Section 3.2.3 (chequer-board Gauss-Seidel) and Fig. 1.2}
     """
 
+    REVERSIBLE = True
+
     def __init__(self, A: nn.Conv2d, n_chan_f: int, n_chan_u: int, index: int = 0):
         super().__init__()
         self.A = A
@@ -447,6 +462,213 @@ class MGBlockChebyshevPolySmoother(nn.Module):
         return out, u, f
 
 
+class MGBlockChebyshevSmoothingSmoother(MGBlockJacobiSmoother):
+    """
+    Smoothing-optimal polynomial smoother ([2]{Section 11.8.1, Theorem 11.63}): the nu steps of a
+    level are damped Jacobi-type steps u <- u + w_mu S(f - A u) with the fixed factors
+        w_mu = (1 + cos(pi / (2 nu + 2))) / (cos(pi / (2 nu + 2)) - cos((2 mu + 1) pi / (2 nu + 2))),
+    mu = 1, ..., nu. For a linear S = I - A / ||A|| they give the polynomial P_nu that minimises
+    ||A P_nu(S)||, the residual after smoothing, rather than the error, with
+    ||A P_nu(S)|| <= eta(nu) ||A||, eta(nu) = O(1 / (nu + 1)^2).
+
+    Unlike the error-optimal Chebyshev polynomials of [2]{Section 8.3}, which the section warns
+    against for smoothing, these factors need no spectral bound and have no learned parameter.
+    The steps run in increasing order of w_mu (the product is the same in any order for a linear S).
+    """
+
+    # MGNet passes the number of steps of the level as n_steps.
+    NEEDS_STEP_COUNT = True
+
+    def __init__(self, A: nn.Module, n_chan_f: int, n_chan_u: int, index: int = 0, n_steps: int = 1):
+        super().__init__(A, n_chan_f=n_chan_f, n_chan_u=n_chan_u, index=index)
+        if not 0 <= index < n_steps:
+            raise ValueError(f'index {index} must be in [0, n_steps = {n_steps})')
+        self.index = index
+        self.n_steps = n_steps
+        self.omega = self.factors(n_steps)[n_steps - 1 - index]
+
+    @staticmethod
+    def factors(nu: int) -> List[float]:
+        """w_1, ..., w_nu of [2]{Theorem 11.63}, decreasing"""
+        c = math.cos(math.pi / (2 * nu + 2))
+        return [(1 + c) / (c - math.cos((2 * mu + 1) * math.pi / (2 * nu + 2))) for mu in range(1, nu + 1)]
+
+    def step_factor(self) -> float:
+        return self.omega
+
+    def forward(
+        self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u, _, f = x
+        out = torch.relu(self.batch_normA(f - self.A(u)))
+        out = u + self.omega * torch.relu(self.batch_normB(self.B(out)))
+        return out, out, f
+
+
+class ChebyshevIntervalSchedule(nn.Module):
+    """
+    Chebyshev semi-iteration for a general spectral interval sigma(M) in [a, b], a < b < 1
+    ([2]{Section 8.3.4, recursion (8.31)}):
+        y^1 = y^0 + theta S(r^0),
+        y^m = sigma_m (y^{m-1} + theta S(r^{m-1})) + (1 - sigma_m) y^{m-2},
+    with the damping theta = 2 / (2 - a - b) of the base step and
+        sigma_1 = 2,  sigma_m = 4 / (4 - c^2 sigma_{m-1}),  c = (Gamma - gamma) / (Gamma + gamma),
+    gamma = 1 - b, Gamma = 1 - a. Unlike the symmetric interval of ChebyshevSchedule, the interval
+    may extend below -1 (a base step that overshoots), and theta < 1 then damps it.
+
+    a and b are learned through gamma = softplus(p) > 0 and Gamma = gamma + softplus(q) > gamma.
+    The default [-0.5, 0.5] starts as ChebyshevSchedule(0.5). One schedule is shared per level.
+    """
+
+    def __init__(self, a: float = -0.5, b: float = 0.5):
+        super().__init__()
+        if not a < b < 1:
+            raise ValueError(f'need a < b < 1, got a = {a}, b = {b}')
+        inverse_softplus = lambda y: math.log(math.expm1(y))
+        self.p = nn.Parameter(torch.tensor(inverse_softplus(1 - b)))
+        self.q = nn.Parameter(torch.tensor(inverse_softplus(b - a)))
+
+    def gammas(self) -> Tuple[torch.Tensor, torch.Tensor]:
+        gamma = F.softplus(self.p)
+        return gamma, gamma + F.softplus(self.q)
+
+    def interval(self) -> Tuple[torch.Tensor, torch.Tensor]:
+        """(a, b)"""
+        gamma, Gamma = self.gammas()
+        return 1 - Gamma, 1 - gamma
+
+    def damping(self) -> torch.Tensor:
+        gamma, Gamma = self.gammas()
+        return 2 / (gamma + Gamma)
+
+    def omega(self, step: int) -> torch.Tensor:
+        """Extrapolation factor sigma of step `step` (0 for the first step, whose factor is 1)"""
+        gamma, Gamma = self.gammas()
+        c2 = ((Gamma - gamma) / (Gamma + gamma)).square()
+        if step == 0:
+            return torch.ones_like(c2)
+        sigma = 2 * torch.ones_like(c2)
+        for _ in range(step):
+            sigma = 4 / (4 - c2 * sigma)
+        return sigma
+
+
+class MGBlockChebyshevIntervalSmoother(nn.Module):
+    """
+    Chebyshev semi-iterative smoother for a learned spectral interval [a, b] per level
+    (ChebyshevIntervalSchedule): u^{k+1} = sigma_{k+1} (u^k + theta S(f - A u^k)) + (1 - sigma_{k+1}) u^{k-1}.
+
+    The damping theta lets it express both damping (theta < 1, which a free two-step smoother
+    learns on MgNet) and Chebyshev extrapolation. It is still an error-optimal polynomial; see
+    [2]{Section 11.8.1} and MGBlockChebyshevSmoothingSmoother for the smoothing-optimal one.
+
+    Refer to [2]{Section 8.3.4}
+    """
+
+    LEVEL_STATE = ChebyshevIntervalSchedule
+
+    def __init__(
+        self,
+        A: nn.Module,
+        n_chan_f: int,
+        n_chan_u: int,
+        index: int = 0,
+        level_state: Optional[ChebyshevIntervalSchedule] = None,
+    ):
+        super().__init__()
+        self.A = A
+        self.B = nn.Conv2d(n_chan_f, n_chan_u, kernel_size=3, padding=1, stride=1, bias=False)
+        self.batch_normA = nn.BatchNorm2d(num_features=A.weight.size(0))
+        self.batch_normB = nn.BatchNorm2d(num_features=self.B.weight.size(0))
+        self.index = index
+        self.schedule = level_state if level_state is not None else ChebyshevIntervalSchedule()
+
+    def forward(
+        self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u, u_old, f = x
+        correction = torch.relu(self.batch_normB(self.B(torch.relu(self.batch_normA(f - self.A(u))))))
+        out = u + self.schedule.damping().to(u.dtype) * correction
+        if self.index > 0:
+            sigma = self.schedule.omega(self.index).to(out.dtype)
+            out = sigma * out + (1 - sigma) * u_old
+        return out, u, f
+
+
+class PositiveDefiniteOperator(nn.Module):
+    """
+    A grid operator whose symmetric part is positive definite:
+        A u = eps u + C^T (C u) + K u - K^T u,
+    with C and K learned 3x3 convolutions and C^T, K^T their adjoints (transposed convolutions).
+    Then <u, A u> = eps ||u||^2 + ||C u||^2 > 0 for u != 0, i.e. A + A^T > 0: the assumption under
+    which the minimal residual iteration converges with a fixed rate ([2]{Theorem 9.28}) and Richardson
+    or Jacobi-type steps converge for a small enough step ([2]{Chapter 3}). A is invertible, so the
+    coarsest-grid system can be solved exactly.
+
+    eps = exp(log_eps) > 0 is learned. It maps n channels to n channels, so MGNet needs
+    n_chan_u = n_chan_f with it. It costs four convolutions per application instead of one.
+    """
+
+    def __init__(self, channels: int, eps: float = 0.1):
+        super().__init__()
+        self.C = nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False)
+        self.K = nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False)
+        self.log_eps = nn.Parameter(torch.tensor(math.log(eps)))
+
+    @property
+    def weight(self) -> torch.Tensor:
+        """A weight whose first dimension is the number of output channels, as for nn.Conv2d"""
+        return self.C.weight
+
+    def forward(self, u: torch.Tensor) -> torch.Tensor:
+        symmetric = F.conv_transpose2d(self.C(u), self.C.weight, padding=1)
+        skew = self.K(u) - F.conv_transpose2d(u, self.K.weight, padding=1)
+        return self.log_eps.exp() * u + symmetric + skew
+
+
+class MGCoarseSolver(nn.Module):
+    """
+    Exact solution of the coarsest-grid system A_0 u = f ([2]{(11.33a)}), instead of smoothing.
+
+    The operator is assembled as a dense (C H W) x (C H W) matrix by applying A_0 to the unit
+    vectors (256 unknowns for 64 channels on the 2x2 grid of a 32x32 image), then solved per input.
+    With a PositiveDefiniteOperator A_0 is invertible and the system is solved directly. A plain
+    convolution may be singular (and maps n_chan_u to n_chan_f channels), so it gets the
+    regularised least-squares solution (M^T M + delta I) u = M^T f, delta = 1e-4 trace(M^T M) / n.
+    Gradients flow through the solve into A_0.
+    """
+
+    def __init__(self, A: nn.Module, n_chan_u: int, exact: bool, max_unknowns: int = 8192):
+        super().__init__()
+        self.A = A
+        self.n_chan_u = n_chan_u
+        self.exact = exact
+        self.max_unknowns = max_unknowns
+
+    def matrix(self, height: int, width: int, device: torch.device) -> torch.Tensor:
+        n = self.n_chan_u * height * width
+        if n > self.max_unknowns:
+            raise ValueError(f'the coarsest grid has {n} unknowns, more than max_unknowns = {self.max_unknowns}')
+        dtype = next(self.A.parameters()).dtype
+        basis = torch.eye(n, device=device, dtype=dtype).view(n, self.n_chan_u, height, width)
+        return self.A(basis).flatten(1).T  # column j is A e_j
+
+    def forward(self, f: torch.Tensor) -> torch.Tensor:
+        height, width = f.shape[-2:]
+        M = self.matrix(height, width, f.device)
+        dtype = torch.promote_types(M.dtype, torch.float32)  # at least single precision for the solve
+        M = M.to(dtype)
+        b = f.flatten(1).to(dtype).T
+        if self.exact:
+            u = torch.linalg.solve(M, b)
+        else:
+            normal = M.T @ M
+            delta = 1e-4 * normal.diagonal().mean()
+            identity = torch.eye(normal.shape[0], device=f.device, dtype=dtype)
+            u = torch.linalg.solve(normal + delta * identity, M.T @ b)
+        return u.T.reshape(f.shape[0], self.n_chan_u, height, width).to(f.dtype)
+
+
 class MGBlockProjection(nn.Module):
     """
     Projection of the solution u onto the coarser grid (Pi^{l+1}_l in [1]).
@@ -487,18 +709,42 @@ class MGBlockRestriction(nn.Module):
     Refer to [2]{Sections 11.1.4 and 11.9.5.3} and [1]{6}
     """
 
-    def __init__(self, A_old: nn.Conv2d, n_chan_u: int, n_chan_f: int):
+    def __init__(
+        self,
+        A_old: nn.Module,
+        n_chan_u: int,
+        n_chan_f: int,
+        A_next: Optional[nn.Module] = None,
+        coarse_scaling: bool = False,
+    ):
+        """
+        :param A_old: The operator of this (finer) level
+        :param A_next: The operator of the coarser level (default: a new 3x3 convolution)
+        :param coarse_scaling: Learn the scaling s of [2]{Section 11.9.5.3}:
+            f^{l+1} = s R (f^l - A^l u^l) + A^{l+1} u^{l+1}, with s = exp(log_s) starting at 1
+        """
         super().__init__()
         self.A_old = A_old
         self.R = nn.Conv2d(n_chan_f, n_chan_f, kernel_size=3, padding=1, stride=2, bias=False)  # R
-        self.A_l = nn.Conv2d(n_chan_u, n_chan_f, kernel_size=3, padding=1, stride=1, bias=False)  # A_{l+1}
+        if A_next is None:
+            A_next = nn.Conv2d(n_chan_u, n_chan_f, kernel_size=3, padding=1, stride=1, bias=False)
+        self.A_l = A_next  # A_{l+1}
         self.batch_norm = nn.BatchNorm2d(n_chan_f)
+        self.log_s = nn.Parameter(torch.zeros(())) if coarse_scaling else None
+
+    def scale(self) -> Optional[torch.Tensor]:
+        """The scaling s, or None without coarse scaling"""
+        return None if self.log_s is None else self.log_s.exp()
 
     def forward(
         self, x: Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         u_coarse, u_fine, f = x
-        f = torch.relu(self.batch_norm(self.R(f - self.A_old(u_fine)) + self.A_l(u_coarse)))
+        restricted = self.R(f - self.A_old(u_fine))
+        s = self.scale()
+        if s is not None:
+            restricted = s * restricted
+        f = torch.relu(self.batch_norm(restricted + self.A_l(u_coarse)))
         return u_coarse, u_coarse, f
 
 
@@ -514,17 +760,52 @@ class MGBlockProlongation(nn.Module):
     the correction is signed and should shrink to zero as the coarse problem is solved.
 
     This is the coarse-grid correction x <- x - p (xi - x~) / s of the nonlinear two-grid method in
-    [2]{Section 11.9.5.3}, with s = 1 and x~ = Pi u^l.
+    [2]{Section 11.9.5.3}, with s = 1 and x~ = Pi u^l (MGNet's coarse_scaling learns s).
 
     Refer to [2]{Sections 11.1.3, 11.1.5 and 11.9.5.3}
+
+    With `tied_to` set to the restriction's R, P = R^T: the prolongation is the adjoint of the
+    restriction, the standard choice r = p* of [2]{Sections 11.1.4 and 11.7} (it needs
+    n_chan_u = n_chan_f). With `A` given, the correction is optimally damped per input
+    ([2]{Section 11.8.2}): u <- u + lambda P e with lambda = <r, A P e> / <A P e, A P e>, r = f - A u,
+    which minimises the new residual. (11.94) minimises the energy norm instead, which needs A > 0.
     """
 
-    def __init__(self, n_chan_u: int):
+    def __init__(
+        self,
+        n_chan_u: int,
+        tied_to: Optional[nn.Conv2d] = None,
+        A: Optional[nn.Module] = None,
+        eps: float = 1e-12,
+    ):
         super().__init__()
-        self.P = nn.ConvTranspose2d(n_chan_u, n_chan_u, kernel_size=3, padding=1, stride=2, bias=False)
+        if tied_to is None:
+            self.P = nn.ConvTranspose2d(n_chan_u, n_chan_u, kernel_size=3, padding=1, stride=2, bias=False)
+        else:
+            self.P = None
+            self.R = tied_to
+        self.A = A
+        self.eps = eps
 
-    def forward(self, u_fine: torch.Tensor, correction: torch.Tensor) -> torch.Tensor:
-        return u_fine + self.P(correction, output_size=list(u_fine.shape[-2:]))
+    def prolong(self, x: torch.Tensor, size: Tuple[int, int] | torch.Size) -> torch.Tensor:
+        """P x on a fine grid of the given (height, width)"""
+        if self.P is not None:
+            return self.P(x, output_size=list(size))
+        output_padding = [s - (2 * n - 1) for s, n in zip(size, x.shape[-2:])]
+        return F.conv_transpose2d(x, self.R.weight, stride=2, padding=1, output_padding=output_padding)
+
+    def forward(
+        self, u_fine: torch.Tensor, correction: torch.Tensor, f: Optional[torch.Tensor] = None
+    ) -> torch.Tensor:
+        c = self.prolong(correction, u_fine.shape[-2:])
+        if self.A is None:
+            return u_fine + c
+        if f is None:
+            raise ValueError('a damped coarse-grid correction needs the right-hand side f')
+        r = f - self.A(u_fine)
+        q = self.A(c)
+        lam = (r * q).flatten(1).sum(1) / (q * q).flatten(1).sum(1).clamp_min(self.eps)
+        return u_fine + lam.view(-1, *([1] * (c.dim() - 1))) * c
 
 
 class MGNet(nn.Module):
@@ -539,12 +820,16 @@ class MGNet(nn.Module):
         'minimal_residual': MGBlockMinimalResidualSmoother,
         'red_black_gs': MGBlockRedBlackGaussSeidelSmoother,
         'damped_jacobi': MGBlockDampedJacobiSmoother,
+        'chebyshev_smoothing': MGBlockChebyshevSmoothingSmoother,
+        'chebyshev_interval': MGBlockChebyshevIntervalSmoother,
     }
 
     # 'down': smooth and restrict from the finest to the coarsest grid only, as in [1]; the
     # classifier reads the coarsest u. 'v', 'w', 'f': full multigrid cycles that return to the
-    # finest grid; the classifier reads the finest u.
-    SUPPORTED_CYCLES = ('down', 'v', 'w', 'f')
+    # finest grid; the classifier reads the finest u. 'fmg': nested iteration ([2]{Section 11.5}):
+    # solve on the coarsest grid, then prolong and run a V-cycle on every finer level.
+    SUPPORTED_CYCLES = ('down', 'v', 'w', 'f', 'fmg')
+    SUPPORTED_OPERATORS = ('conv', 'positive')
 
     def __init__(
         self,
@@ -558,6 +843,12 @@ class MGNet(nn.Module):
         cycle: str = 'down',
         n_post_iter: Optional[List[int]] = None,
         n_cycles: int = 1,
+        operator: str = 'conv',
+        coarse_solve: bool = False,
+        damped_correction: bool = False,
+        tie_prolongation: bool = False,
+        symmetric_post: bool = False,
+        coarse_scaling: bool = False,
     ) -> None:
         """
         Instantiate a MGNet model ... Obviously, the model should be moved onto the appropriate device.
@@ -572,7 +863,19 @@ class MGNet(nn.Module):
         :param n_post_iter: Post-smoothing iterations per level except the coarsest, for the
             cycles (default: n_iter without its last entry)
         :param n_cycles: Number of cycles to run, each starting from the last one's solution;
-            they share their weights (cycles only)
+            they share their weights (cycles only; for 'fmg', V-cycles after the nested iteration)
+        :param operator: 'conv' (a 3x3 convolution per level) or 'positive' (PositiveDefiniteOperator,
+            A + A^T > 0; needs n_chan_u = n_chan_f)
+        :param coarse_solve: Solve the coarsest-grid system exactly (MGCoarseSolver) instead of
+            smoothing; n_iter[-1] must be 0
+        :param damped_correction: Optimally damp each coarse-grid correction (cycles only)
+        :param tie_prolongation: Prolongation P = R^T, the restriction's adjoint (cycles only; needs
+            n_chan_u = n_chan_f)
+        :param symmetric_post: Post-smooth with the level's pre-smoothers in reverse order, the
+            adjoint smoother of a symmetric multigrid method ([2]{Section 11.7}); no post-smoothing
+            parameters (cycles only; smoothers whose steps carry no state)
+        :param coarse_scaling: Learn the scaling s of the nonlinear coarse-grid correction
+            ([2]{Section 11.9.5.3}) per level (cycles only)
         """
         super(MGNet, self).__init__()
         if norm_layer is None:
@@ -595,10 +898,32 @@ class MGNet(nn.Module):
             raise ValueError(f'n_cycles must be 1 for the down cycle and at least 1 otherwise, got {n_cycles}')
         if cycle == 'down' and n_post_iter is not None:
             raise ValueError('n_post_iter needs a v, w or f cycle')
+        if operator not in self.SUPPORTED_OPERATORS:
+            raise ValueError(f'unknown operator {operator!r}, expected one of {self.SUPPORTED_OPERATORS}')
+        square = n_chan_u == n_chan_f
+        if operator == 'positive' and not square:
+            raise ValueError('a positive definite operator needs n_chan_u = n_chan_f')
+        if coarse_solve and n_iter[-1] != 0:
+            raise ValueError('coarse_solve replaces the coarsest smoothing: n_iter[-1] must be 0')
+        cycle_options = {
+            'damped_correction': damped_correction,
+            'tie_prolongation': tie_prolongation,
+            'symmetric_post': symmetric_post,
+            'coarse_scaling': coarse_scaling,
+        }
+        for name, enabled in cycle_options.items():
+            if enabled and cycle == 'down':
+                raise ValueError(f'{name} needs a v, w, f or fmg cycle')
+        if tie_prolongation and not square:
+            raise ValueError('tie_prolongation needs n_chan_u = n_chan_f')
+        if symmetric_post and (n_post_iter is not None or not getattr(smoother, 'REVERSIBLE', False)):
+            raise ValueError('symmetric_post needs a smoother whose steps carry no state, and no n_post_iter')
         self.cycle = cycle
         self.n_cycles = n_cycles
+        self.operator = operator
+        self.symmetric_post = symmetric_post
         self.mg_blocks = nn.Sequential()
-        A = nn.Conv2d(self.n_chan_u, self.n_chan_f, kernel_size=3, stride=1, padding=1, bias=False)
+        A = self._make_operator()
         level_operators, level_states = [], []
         for l, smooth_count in enumerate(n_iter):
             last_layer = l == (len(n_iter) - 1)
@@ -613,9 +938,13 @@ class MGNet(nn.Module):
                 A=A,
                 only_smooth=last_layer,
                 level_state=level_state,
+                coarse_scaling=coarse_scaling,
             )
             A = A_l_1
             self.mg_blocks.add_module(f'layer{l}', layer)
+        self.coarse_solver = (
+            MGCoarseSolver(level_operators[-1], self.n_chan_u, exact=operator == 'positive') if coarse_solve else None
+        )
         # Cycles only: post-smoothers and prolongations of every level but the coarsest. A 'down'
         # network has neither, so its parameters and state dict keys are unchanged.
         self.post_blocks = nn.ModuleList()
@@ -626,21 +955,28 @@ class MGNet(nn.Module):
                 raise ValueError(f'n_post_iter needs {len(n_iter) - 1} entries (one per level but the coarsest)')
             self.post_iter = post
             for l, count in enumerate(post):
-                self.post_blocks.append(
-                    nn.Sequential(
-                        *(
-                            self._smoother(
-                                level_operators[l],
-                                n_chan_f=self.n_chan_f,
-                                n_chan_u=self.n_chan_u,
-                                index=i,
-                                **self._level_kwargs(level_states[l]),
+                if not symmetric_post:
+                    self.post_blocks.append(
+                        nn.Sequential(
+                            *(
+                                self._smoother(
+                                    level_operators[l],
+                                    n_chan_f=self.n_chan_f,
+                                    n_chan_u=self.n_chan_u,
+                                    index=i,
+                                    **self._smoother_kwargs(level_states[l], count),
+                                )
+                                for i in range(count)
                             )
-                            for i in range(count)
                         )
                     )
+                self.prolongations.append(
+                    MGBlockProlongation(
+                        self.n_chan_u,
+                        tied_to=self.mg_blocks[l][-1].R if tie_prolongation else None,
+                        A=level_operators[l] if damped_correction else None,
+                    )
                 )
-                self.prolongations.append(MGBlockProlongation(self.n_chan_u))
 
     @property
     def parameters_count(self) -> int:
@@ -682,7 +1018,13 @@ class MGNet(nn.Module):
         batch_size, _, height, width = f.shape
         u = f.new_zeros((batch_size, self.n_chan_u, height, width))
         if self.cycle == 'down':
-            u, _, _ = self.mg_blocks((u, u, f))
+            u, _, f_coarsest = self.mg_blocks((u, u, f))
+            if self.coarse_solver is not None:
+                u = self.coarse_solver(f_coarsest)
+        elif self.cycle == 'fmg':
+            u = self._nested_iteration(f)
+            for _ in range(self.n_cycles - 1):
+                u = self._cycle(0, u, f, 'v')
         else:
             for _ in range(self.n_cycles):
                 u = self._cycle(0, u, f, self.cycle)
@@ -715,11 +1057,14 @@ class MGNet(nn.Module):
         """
         layer = self.mg_blocks[level]
         if level == self.numb_blocks - 1:
+            if self.coarse_solver is not None:
+                return self.coarse_solver(f)
             u, _, _ = layer((u, u, f))
             return u
         smoothers, transfer = layer[:-2], layer[-2:]
         u, _, _ = smoothers((u, u, f))
         u_coarse_start, _, f_coarse = transfer((u, u, f))
+        s = transfer[-1].scale()
         u_coarse = u_coarse_start
         if kind == 'v':
             u_coarse = self._cycle(level + 1, u_coarse, f_coarse, 'v')
@@ -731,13 +1076,47 @@ class MGNet(nn.Module):
             u_coarse = self._cycle(level + 1, u_coarse, f_coarse, 'v')
         else:
             raise ValueError(f'unknown cycle {kind!r}')
-        u = self.prolongations[level](u, u_coarse - u_coarse_start)
-        u, _, _ = self.post_blocks[level]((u, u, f))
+        correction = u_coarse - u_coarse_start
+        if s is not None:
+            correction = correction / s
+        u = self.prolongations[level](u, correction, f)
+        post = nn.Sequential(*reversed(list(smoothers))) if self.symmetric_post else self.post_blocks[level]
+        u, _, _ = post((u, u, f))
         return u
 
-    @staticmethod
-    def _level_kwargs(level_state: Optional[nn.Module]) -> dict:
-        return {} if level_state is None else {'level_state': level_state}
+    def _nested_iteration(self, f: Tensor) -> Tensor:
+        """
+        Nested iteration ([2]{Section 11.5.2}; nonlinear form [2]{(11.102)}): restrict the data to
+        every level (with u = 0), solve or smooth on the coarsest grid starting from 0, then on
+        each finer level start from the prolonged coarse solution and run one V-cycle.
+        """
+        fs = [f]
+        for level in range(self.numb_blocks - 1):
+            restriction = self.mg_blocks[level][-1]
+            fine = fs[-1]
+            u_fine = fine.new_zeros((fine.shape[0], self.n_chan_u, *fine.shape[-2:]))
+            coarse_size = [(n + 1) // 2 for n in fine.shape[-2:]]
+            u_coarse = fine.new_zeros((fine.shape[0], self.n_chan_u, *coarse_size))
+            fs.append(restriction((u_coarse, u_fine, fine))[2])
+        coarsest = fs[-1]
+        u = self._cycle(
+            self.numb_blocks - 1, coarsest.new_zeros((coarsest.shape[0], self.n_chan_u, *coarsest.shape[-2:])), coarsest, 'v'
+        )
+        for level in reversed(range(self.numb_blocks - 1)):
+            u = self.prolongations[level].prolong(u, fs[level].shape[-2:])
+            u = self._cycle(level, u, fs[level], 'v')
+        return u
+
+    def _make_operator(self) -> nn.Module:
+        if self.operator == 'positive':
+            return PositiveDefiniteOperator(self.n_chan_u)
+        return nn.Conv2d(self.n_chan_u, self.n_chan_f, kernel_size=3, stride=1, padding=1, bias=False)
+
+    def _smoother_kwargs(self, level_state: Optional[nn.Module], n_steps: int) -> dict:
+        kwargs = {} if level_state is None else {'level_state': level_state}
+        if getattr(self._smoother, 'NEEDS_STEP_COUNT', False):
+            kwargs['n_steps'] = n_steps
+        return kwargs
 
     def _make_layer(
         self,
@@ -747,15 +1126,26 @@ class MGNet(nn.Module):
         A: nn.Conv2d,
         only_smooth: bool = False,
         level_state: Optional[nn.Module] = None,
+        coarse_scaling: bool = False,
     ) -> Tuple[nn.Sequential, nn.Conv2d]:
         restriction_block = None
         layer = nn.Sequential()
         for i in range(smooth_count):
-            block = self._smoother(A, n_chan_f=n_chan_f, n_chan_u=n_chan_u, index=i, **self._level_kwargs(level_state))
+            block = self._smoother(
+                A, n_chan_f=n_chan_f, n_chan_u=n_chan_u, index=i, **self._smoother_kwargs(level_state, smooth_count)
+            )
             layer.append(block)
         if not only_smooth:
             projection_block = MGBlockProjection(n_chan_u)
-            restriction_block = MGBlockRestriction(A, n_chan_u=n_chan_u, n_chan_f=n_chan_f)
+            # A plain convolution is created inside the restriction, as before, so 'conv' networks keep
+            # their parameter order and state dict keys.
+            restriction_block = MGBlockRestriction(
+                A,
+                n_chan_u=n_chan_u,
+                n_chan_f=n_chan_f,
+                A_next=None if self.operator == 'conv' else self._make_operator(),
+                coarse_scaling=coarse_scaling,
+            )
             layer.append(projection_block)
             layer.append(restriction_block)
         A_l = None if restriction_block is None else restriction_block.A_l
@@ -789,6 +1179,10 @@ def mgnet(smoother: str, pretrained=False, progress=True, **kwargs):
         * *cycle*: 'down' (default, as in [1]), 'v', 'w' or 'f'
         * *n_post_iter*: Post-smoothing iterations per level except the coarsest (cycles only)
         * *n_cycles*: Number of weight-sharing cycles to run (cycles only)
+        * *operator*: 'conv' (default) or 'positive' (A + A^T > 0)
+        * *coarse_solve*: Solve the coarsest grid exactly (n_iter[-1] must be 0)
+        * *damped_correction*, *tie_prolongation*, *symmetric_post*, *coarse_scaling*: cycle options,
+          see MGNet
     :return: Instance of the constructed MGNet class
     """
     smoother_block = MGNet.SUPPORTED_SMOOTHERS.get(smoother)

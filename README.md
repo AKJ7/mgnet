@@ -35,6 +35,9 @@ Refer to the [literature](#literature) for more information.
   - Minimal residual (`minimal_residual`): a per-input step length that never lets the residual
     `f - A u` grow
   - Red-black Gauss-Seidel (`red_black_gs`): checkerboard half-steps, twice the convolutions
+  - Smoothing-optimal polynomial (`chebyshev_smoothing`): fixed damping factors that minimise the
+    residual after smoothing (Hackbusch, Theorem 11.63)
+  - Chebyshev for a learned spectral interval (`chebyshev_interval`): damping plus extrapolation
   - Multistep
 - Separate channel counts for the solution `u` (`n_chan_u`) and the data `f` (`n_chan_f`)
 - Multigrid cycles (`cycle=`):
@@ -45,6 +48,15 @@ Refer to the [literature](#literature) for more information.
     Every visit to a level reuses its smoothers, so all three have the same parameters.
     `n_post_iter` sets the post-smoothing steps per level (default: the pre-smoothing ones) and
     `n_cycles` repeats the cycle with shared weights.
+  - `'fmg'`: nested iteration (full multigrid): solve on the coarsest grid, then prolong and run a
+    V-cycle on every finer level
+- Options from Hackbusch's *Iterative Solution of Large Sparse Systems of Equations* (all off by default):
+  - `operator='positive'`: grid operators with `A + Aᵀ > 0` (needs `n_chan_u == n_chan_f`)
+  - `coarse_solve=True`: solve the coarsest-grid system exactly instead of smoothing (`n_iter[-1] = 0`)
+  - cycles only: `damped_correction` (optimally damped coarse-grid correction),
+    `tie_prolongation` (`P = Rᵀ`), `symmetric_post` (post-smooth with the pre-smoothers in reverse),
+    `coarse_scaling` (learned scaling of the nonlinear coarse-grid correction)
+- `mgnet.analysis`: local Fourier analysis of the smoothers' linear part (smoothing factors per level)
 
 ## Usage
 
@@ -98,34 +110,40 @@ and DenseNet into a single configurable system.
 The premise is built upon the idea of multigrid: the solution `u` is smoothened and 
 its errors are projected on layers of various sizes.
 
-A single step consists of three phases:
-1. **Relaxation:** Given a smooth `S`, the solution of the problem `u` is computed
-using `S(u) = f` several time, to obtain an improved solution `v`.
-The residuum of the equation is computed `r = f - S(v)`
-2. **Restriction:** the residuum `r` is transferred on a layer of lower size and the
-approximation of the error `A_{r}e_{r} = r` is computed
-3. **Prolongation or interpolation**: the error `e` is projected back on the original
-layer `A_{p}e_{r} = r_{p}` and the original solution updated: `v = v + e_{r}`
+Each grid level `ℓ` (finest `ℓ = 0`) has a learned operator `A` (a convolution) and a learned
+smoother `S`, e.g. the Jacobi type `S(r) = σ(B·σ(r))` with `σ` = batch normalization + ReLU:
+1. **Smoothing:** `ν` steps `u ← u + S(f − A·u)` improve the solution `u` for the data `f`.
+2. **Restriction:** `u` is projected onto the coarser grid, `ũ = σ(Π·u)`, and the residual
+`f − A·u` is restricted into the coarse data `f_c = σ(R·(f − A·u) + A_c·ũ)`.
+3. **Coarse-grid correction** (V-, W-, F-cycles only): the coarser level improves `ũ` to `u_c`,
+the change is prolonged back, `u ← u + P·(u_c − ũ)`, and `u` is post-smoothed.
+
+The MgNet of the paper (`cycle='down'`) stops after step 2 on every level and classifies the
+coarsest `u`; the cycles return to the finest grid and classify the finest `u`.
 
 ```mermaid
 ---
-title: Basic multigrid
+title: One MgNet level ℓ
 ---
-flowchart TD;
-    s[Start: v<sup>h</sup> = 0] --> v1    
-    subgraph "Relaxation"
-        v1["Solve: S<sup>h</sup> * u<sup>h</sup> = f<sup>h</sup>"]--> v["Compute residuum: r = f - S * v"]
+flowchart TD
+    stem["Image → stem: conv, BN, ReLU, max pool<br/>f₀ = stem(image), u₀ = 0"] --> pre
+    subgraph level["Level ℓ"]
+        pre["Pre-smoothing, ν times:<br/>u ← u + S(f − A·u)"] --> proj
+        proj["Projection: ũ = σ(Π·u)"] --> restr
+        restr["Restriction: f_c = σ(s·R·(f − A·u) + A_c·ũ)"]
     end
-    subgraph Restriction 
-        v["Compute residuum: r<sup>h</sup> = f<sup>h</sup> - S<sup>h</sup>v<sup>h</sup>"] --> r1
-        r1["Project residuum on coarse layer: G<sup>2h</sup>: r<sup>2h</sup>"] --> r2
-    end
-    subgraph Prolongation
-        r2["Compute error: S<sup>2h</sup> * e<sup>2h</sup>= r<sup>2h</sup>"] --> r3
-    end
-    r3["Project error on finer layer: G<sup>h</sup>: e<sup>h</sup>"] --> p1["Updated solution: v<sup>h</sub> = v<sup>h</sub> + e<sup>h</sub>"]
-
+    restr --> choice{"cycle"}
+    choice -->|"'down' (MgNet paper)"| down["Level ℓ+1 starts from ũ and f_c<br/>coarsest u → average pool → classifier"]
+    choice -->|"'v', 'w', 'f'"| coarse["Cycle on level ℓ+1: V once, W twice, F an F- then a V-cycle<br/>coarsest level: smooth, or solve A·u = f exactly"]
+    coarse --> prol["Prolongation: u ← u + λ·P·(u_c − ũ) / s"]
+    prol --> post["Post-smoothing: u ← u + S(f − A·u)"]
+    post --> back["Return u to level ℓ−1<br/>finest u → average pool → classifier"]
 ```
+
+`s = 1` and `λ = 1` unless `coarse_scaling` (learned `s`) or `damped_correction` (`λ` minimizes
+the new residual) is set; `tie_prolongation` uses `P = Rᵀ`. The `'fmg'` cycle first restricts `f` to
+every level, solves on the coarsest grid, then prolongs that solution and runs one V-cycle per finer
+level.
 
 
 ## Testing
@@ -144,7 +162,7 @@ and the training script uses it unless `--device` is given.
 
 Run the unit tests:
 ```shell
-uv run python -m unittest tests/test_model.py
+uv run python -m unittest tests/test_model.py tests/test_book_methods.py
 ```
 Run inference test (default values already set. Use `--help` option for help):  
 ```shell
