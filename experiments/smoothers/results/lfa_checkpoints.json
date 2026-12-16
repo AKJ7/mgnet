@@ -1,0 +1,142 @@
+{
+ "device": "xpu",
+ "n_frequencies": 32,
+ "levels": {
+  "baseline": [
+   {
+    "smoothing": 95.60841782008227,
+    "asymptotic": 100.8915578706096,
+    "smoothing_per_step": 3.1269722908294337,
+    "asymptotic_per_step": 3.1693026006633596,
+    "smoothing_norm": 380.24129538034805,
+    "smoothing_norm_per_step": 4.4158551610471735
+   },
+   {
+    "smoothing": 19.21085092442391,
+    "asymptotic": 37.51300645559896,
+    "smoothing_per_step": 2.093565970260404,
+    "asymptotic_per_step": 2.4748305472381804,
+    "smoothing_norm": 79.58095175910604,
+    "smoothing_norm_per_step": 2.9867734504433052
+   },
+   {
+    "smoothing": 5.130938110272165,
+    "asymptotic": 13.459859800773286,
+    "smoothing_per_step": 1.5050439907245612,
+    "asymptotic_per_step": 1.9154028710673792,
+    "smoothing_norm": 15.837632688378934,
+    "smoothing_norm_per_step": 1.994906597462973
+   },
+   {
+    "smoothing": 1.772055105844321,
+    "asymptotic": 1.772055105844321,
+    "smoothing_per_step": 1.1537701684375445,
+    "asymptotic_per_step": 1.1537701684375445,
+    "smoothing_norm": 3.045029729448589,
+    "smoothing_norm_per_step": 1.3209849942911298
+   }
+  ],
+  "penalty": [
+   {
+    "smoothing": 50.44397029091097,
+    "asymptotic": 54.66336350415855,
+    "smoothing_per_step": 2.665031307718007,
+    "asymptotic_per_step": 2.71909316203006,
+    "smoothing_norm": 260.1384453092322,
+    "smoothing_norm_per_step": 4.01606871605286
+   },
+   {
+    "smoothing": 19.871326998770535,
+    "asymptotic": 25.8453739602461,
+    "smoothing_per_step": 2.1113329113703028,
+    "asymptotic_per_step": 2.254736031661019,
+    "smoothing_norm": 71.73189610846556,
+    "smoothing_norm_per_step": 2.9102351222370944
+   },
+   {
+    "smoothing": 2.6152398758329256,
+    "asymptotic": 5.98981665793172,
+    "smoothing_per_step": 1.2716801208938189,
+    "asymptotic_per_step": 1.5644200823462786,
+    "smoothing_norm": 12.65863401036261,
+    "smoothing_norm_per_step": 1.886238960008786
+   },
+   {
+    "smoothing": 17.070548467482112,
+    "asymptotic": 47.38921472915817,
+    "smoothing_per_step": 2.0326465571828902,
+    "asymptotic_per_step": 2.623734452254635,
+    "smoothing_norm": 26.81045913254865,
+    "smoothing_norm_per_step": 2.275495928920487
+   }
+  ],
+  "truncate": [
+   {
+    "smoothing": 63.169639481816304,
+    "asymptotic": 65.21642611103566,
+    "smoothing_per_step": 2.819207873151871,
+    "asymptotic_per_step": 2.8417721181951032,
+    "smoothing_norm": 196.1968041847751,
+    "smoothing_norm_per_step": 3.7425962856525388
+   },
+   {
+    "smoothing": 20.507470693618107,
+    "asymptotic": 52.072456684378295,
+    "smoothing_per_step": 2.1280313658442656,
+    "asymptotic_per_step": 2.686284565934957,
+    "smoothing_norm": 86.45957171830808,
+    "smoothing_norm_per_step": 3.0493218798556336
+   },
+   {
+    "smoothing": 5.370678077509869,
+    "asymptotic": 20.946675036103112,
+    "smoothing_per_step": 1.5223246521865286,
+    "asymptotic_per_step": 2.139334888736389,
+    "smoothing_norm": 20.297155383834696,
+    "smoothing_norm_per_step": 2.1225542255480443
+   },
+   {
+    "smoothing": 1.703080210134748,
+    "asymptotic": 1.703080210134748,
+    "smoothing_per_step": 1.1423752243185659,
+    "asymptotic_per_step": 1.1423752243185659,
+    "smoothing_norm": 3.868215266100093,
+    "smoothing_norm_per_step": 1.402418585646341
+   }
+  ],
+  "both": [
+   {
+    "smoothing": 34.449571520454555,
+    "asymptotic": 36.17459193799708,
+    "smoothing_per_step": 2.422679453654034,
+    "asymptotic_per_step": 2.452454225988119,
+    "smoothing_norm": 134.41556578527985,
+    "smoothing_norm_per_step": 3.4049629536582278
+   },
+   {
+    "smoothing": 9.494469740872047,
+    "asymptotic": 24.510660556112732,
+    "smoothing_per_step": 1.7553659858815436,
+    "asymptotic_per_step": 2.2250447703305936,
+    "smoothing_norm": 52.24101122114898,
+    "smoothing_norm_per_step": 2.688455756344623
+   },
+   {
+    "smoothing": 3.217084821871645,
+    "asymptotic": 9.754075654185181,
+    "smoothing_per_step": 1.3392622513660557,
+    "asymptotic_per_step": 1.767244057280027,
+    "smoothing_norm": 16.490010232424293,
+    "smoothing_norm_per_step": 2.0151400350237214
+   },
+   {
+    "smoothing": 1.544554926393391,
+    "asymptotic": 4.625422091915531,
+    "smoothing_per_step": 1.114809957664975,
+    "asymptotic_per_step": 1.466519501711032,
+    "smoothing_norm": 4.516838300589345,
+    "smoothing_norm_per_step": 1.4578358835334162
+   }
+  ]
+ }
+}

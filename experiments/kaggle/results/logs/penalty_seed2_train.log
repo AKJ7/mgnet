@@ -1,0 +1,23 @@
+/kaggle/working/mgnet/experiments/residual_stopping/train.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ce_sum += float(ce) * y.shape[0]
+[penalty] epoch 1/20 train 43.06% test 46.00% pen 0.348 ratio [2.045, 2.013, 1.569, 1.035] 25s
+[penalty] epoch 2/20 train 63.21% test 65.12% pen 0.302 ratio [1.863, 1.617, 1.2, 0.992] 24s
+[penalty] epoch 3/20 train 71.53% test 72.29% pen 0.271 ratio [1.63, 1.419, 1.182, 0.989] 24s
+[penalty] epoch 4/20 train 75.80% test 74.38% pen 0.248 ratio [1.426, 1.292, 0.984, 0.993] 24s
+[penalty] epoch 5/20 train 78.14% test 76.19% pen 0.232 ratio [1.325, 1.267, 0.957, 0.987] 24s
+[penalty] epoch 6/20 train 79.89% test 78.85% pen 0.222 ratio [1.301, 1.245, 0.922, 0.977] 24s
+[penalty] epoch 7/20 train 81.07% test 75.84% pen 0.215 ratio [1.229, 1.183, 0.87, 0.971] 24s
+[penalty] epoch 8/20 train 82.59% test 80.60% pen 0.207 ratio [1.169, 1.16, 0.851, 0.96] 24s
+[penalty] epoch 9/20 train 83.82% test 81.97% pen 0.201 ratio [1.141, 1.171, 0.83, 0.961] 24s
+[penalty] epoch 10/20 train 85.06% test 83.76% pen 0.196 ratio [1.084, 1.143, 0.86, 0.921] 24s
+[penalty] epoch 11/20 train 85.94% test 85.18% pen 0.191 ratio [1.095, 1.114, 0.818, 0.908] 24s
+[penalty] epoch 12/20 train 87.16% test 84.13% pen 0.184 ratio [1.003, 1.119, 0.804, 0.859] 24s
+[penalty] epoch 13/20 train 88.09% test 85.71% pen 0.177 ratio [0.979, 1.107, 0.763, 0.81] 24s
+[penalty] epoch 14/20 train 89.41% test 86.49% pen 0.170 ratio [0.994, 1.062, 0.779, 0.689] 24s
+[penalty] epoch 15/20 train 90.67% test 87.92% pen 0.162 ratio [0.942, 1.076, 0.764, 0.638] 24s
+[penalty] epoch 16/20 train 92.06% test 88.67% pen 0.154 ratio [0.919, 1.051, 0.764, 0.591] 24s
+[penalty] epoch 17/20 train 93.40% test 89.85% pen 0.148 ratio [0.897, 1.026, 0.746, 0.554] 24s
+[penalty] epoch 18/20 train 94.20% test 90.03% pen 0.143 ratio [0.878, 1.033, 0.739, 0.541] 24s
+[penalty] epoch 19/20 train 94.83% test 90.31% pen 0.141 ratio [0.873, 1.024, 0.743, 0.539] 24s
+[penalty] epoch 20/20 train 95.20% test 90.41% pen 0.141 ratio [0.873, 1.023, 0.743, 0.542] 24s

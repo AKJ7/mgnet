@@ -1,0 +1,23 @@
+/kaggle/working/mgnet/experiments/residual_stopping/train.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ce_sum += float(ce) * y.shape[0]
+[truncate] epoch 1/20 train 40.18% test 42.23% pen 0.000 ratio [3.246, 2.746, 1.996, 1.256] 20s
+[truncate] epoch 2/20 train 58.26% test 59.90% pen 0.000 ratio [3.498, 2.63, 1.824, 1.051] 19s
+[truncate] epoch 3/20 train 66.83% test 67.00% pen 0.000 ratio [3.198, 2.418, 1.675, 1.031] 19s
+[truncate] epoch 4/20 train 71.58% test 71.85% pen 0.000 ratio [2.884, 2.315, 1.761, 1.021] 20s
+[truncate] epoch 5/20 train 74.93% test 74.46% pen 0.000 ratio [2.611, 2.247, 1.538, 1.013] 20s
+[truncate] epoch 6/20 train 76.89% test 76.83% pen 0.000 ratio [2.368, 2.121, 1.502, 1.022] 20s
+[truncate] epoch 7/20 train 78.60% test 76.63% pen 0.000 ratio [2.075, 2.061, 1.465, 1.015] 19s
+[truncate] epoch 8/20 train 80.17% test 75.30% pen 0.000 ratio [2.046, 2.028, 1.433, 1.014] 20s
+[truncate] epoch 9/20 train 81.35% test 76.65% pen 0.000 ratio [1.951, 1.963, 1.391, 1.015] 19s
+[truncate] epoch 10/20 train 82.50% test 80.86% pen 0.000 ratio [1.841, 1.955, 1.344, 1.02] 19s
+[truncate] epoch 11/20 train 83.44% test 79.87% pen 0.000 ratio [1.741, 1.882, 1.313, 1.019] 20s
+[truncate] epoch 12/20 train 84.85% test 82.18% pen 0.000 ratio [1.689, 1.817, 1.358, 1.02] 20s
+[truncate] epoch 13/20 train 85.94% test 84.24% pen 0.000 ratio [1.583, 1.843, 1.344, 1.026] 19s
+[truncate] epoch 14/20 train 86.93% test 84.09% pen 0.000 ratio [1.571, 1.817, 1.334, 1.024] 20s
+[truncate] epoch 15/20 train 88.16% test 86.78% pen 0.000 ratio [1.546, 1.834, 1.361, 1.024] 19s
+[truncate] epoch 16/20 train 89.27% test 87.05% pen 0.000 ratio [1.543, 1.815, 1.365, 1.027] 19s
+[truncate] epoch 17/20 train 90.45% test 87.61% pen 0.000 ratio [1.502, 1.831, 1.339, 1.036] 19s
+[truncate] epoch 18/20 train 91.48% test 88.76% pen 0.000 ratio [1.489, 1.817, 1.353, 1.042] 20s
+[truncate] epoch 19/20 train 92.03% test 87.44% pen 0.000 ratio [1.498, 1.83, 1.384, 1.046] 20s
+[truncate] epoch 20/20 train 92.35% test 88.97% pen 0.000 ratio [1.485, 1.827, 1.353, 1.045] 20s

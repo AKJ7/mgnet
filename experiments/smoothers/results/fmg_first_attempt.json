@@ -1,0 +1,10 @@
+{
+ "note": "First run of the FMG configuration of book_compare_b512.py (batch 512, lr 0.2, seed 0). Test accuracy fell to chance from epoch 2 (non-finite weights); the later Fourier analysis on those weights crashed (oneMKL ZGEEV error, segmentation fault). The rerun in book_compare_b512.jsonl, with the divergence guard, did not diverge: the XPU kernels are not bitwise deterministic.",
+ "curve": [
+  30.61,
+  10.0,
+  10.0,
+  10.0,
+  10.0
+ ]
+}

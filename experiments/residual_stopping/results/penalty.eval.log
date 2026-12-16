@@ -1,0 +1,54 @@
+[penalty] uniform k=1: {'k': 1, 'acc': 11.060000211000443, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[penalty] uniform k=2: {'k': 2, 'acc': 33.21999907493591, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[penalty] uniform k=3: {'k': 3, 'acc': 73.73999953269958, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[penalty] uniform k=4: {'k': 4, 'acc': 90.42999744415283, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[penalty] tau=0.99: acc 23.00 cost 0.489 steps [1.5163999795913696, 1.4674999713897705, 1.0068999528884888, 1.0] shuffled 23.39
+[penalty] tau=0.98: acc 25.17 cost 0.506 steps [1.5887000560760498, 1.6031999588012695, 1.0128999948501587, 1.0] shuffled 25.57
+[penalty] tau=0.97: acc 27.37 cost 0.524 steps [1.669800043106079, 1.7596999406814575, 1.020300030708313, 1.0] shuffled 27.98
+[penalty] tau=0.95: acc 32.41 cost 0.568 steps [1.8539999723434448, 2.1570000648498535, 1.0456000566482544, 1.0] shuffled 33.22
+[penalty] tau=0.9: acc 48.33 cost 0.708 steps [2.4691998958587646, 3.321899890899658, 1.2644000053405762, 1.0096999406814575] shuffled 50.82
+[penalty] tau=0.85: acc 68.53 cost 0.843 steps [3.1679000854492188, 3.9244000911712646, 1.8277000188827515, 1.2382999658584595] shuffled 70.10
+[penalty] tau=0.8: acc 82.49 cost 0.936 steps [3.7014999389648438, 4.0, 2.6335999965667725, 1.6282000541687012] shuffled 83.28
+[penalty] tau=0.75: acc 88.58 cost 0.981 steps [3.9433999061584473, 4.0, 3.373699903488159, 1.985200047492981] shuffled 88.95
+[penalty] tau=0.7: acc 90.13 cost 0.993 steps [3.9953999519348145, 4.0, 3.845900058746338, 2.157599925994873] shuffled 90.13
+[penalty] tau=0.65: acc 90.31 cost 0.996 steps [4.0, 4.0, 3.989000082015991, 2.469099998474121] shuffled 90.30
+[penalty] tau=0.6: acc 90.34 cost 0.997 steps [4.0, 4.0, 4.0, 2.877000093460083] shuffled 90.34
+[penalty] tau=0.55: acc 90.37 cost 0.998 steps [4.0, 4.0, 4.0, 3.2595999240875244] shuffled 90.36
+[penalty] tau=0.5: acc 90.43 cost 0.999 steps [4.0, 4.0, 4.0, 3.543299913406372] shuffled 90.41
+[penalty] tau=0.45: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 3.851099967956543] shuffled 90.43
+[penalty] tau=0.4: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 3.989300012588501] shuffled 90.43
+[penalty] tau=0.35: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 3.9999001026153564] shuffled 90.43
+[penalty] tau=0.3: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] tau=0.25: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] tau=0.2: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] tau=0.15: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] tau=0.1: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] tau=0.05: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] tau=0.0: acc 90.43 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[penalty] floor m=1 tau=0.99: acc 23.00 cost 0.489 shuffled 23.27
+[penalty] floor m=1 tau=0.97: acc 27.37 cost 0.524 shuffled 27.75
+[penalty] floor m=1 tau=0.95: acc 32.41 cost 0.568 shuffled 33.37
+[penalty] floor m=1 tau=0.9: acc 48.33 cost 0.708 shuffled 50.91
+[penalty] floor m=1 tau=0.85: acc 68.53 cost 0.843 shuffled 69.87
+[penalty] floor m=1 tau=0.8: acc 82.49 cost 0.936 shuffled 83.40
+[penalty] floor m=1 tau=0.7: acc 90.13 cost 0.993 shuffled 90.18
+[penalty] floor m=1 tau=0.6: acc 90.34 cost 0.997 shuffled 90.32
+[penalty] floor m=1 tau=0.5: acc 90.43 cost 0.999 shuffled 90.42
+[penalty] floor m=2 tau=0.99: acc 43.54 cost 0.658 shuffled 43.35
+[penalty] floor m=2 tau=0.97: acc 47.88 cost 0.681 shuffled 47.10
+[penalty] floor m=2 tau=0.95: acc 52.55 cost 0.709 shuffled 51.73
+[penalty] floor m=2 tau=0.9: acc 63.85 cost 0.789 shuffled 64.06
+[penalty] floor m=2 tau=0.85: acc 75.47 cost 0.872 shuffled 75.78
+[penalty] floor m=2 tau=0.8: acc 83.81 cost 0.942 shuffled 84.61
+[penalty] floor m=2 tau=0.7: acc 90.13 cost 0.993 shuffled 90.13
+[penalty] floor m=2 tau=0.6: acc 90.34 cost 0.997 shuffled 90.35
+[penalty] floor m=2 tau=0.5: acc 90.43 cost 0.999 shuffled 90.39
+[penalty] floor m=3 tau=0.99: acc 79.28 cost 0.837 shuffled 78.50
+[penalty] floor m=3 tau=0.97: acc 80.66 cost 0.849 shuffled 79.92
+[penalty] floor m=3 tau=0.95: acc 81.78 cost 0.861 shuffled 81.04
+[penalty] floor m=3 tau=0.9: acc 83.57 cost 0.891 shuffled 83.37
+[penalty] floor m=3 tau=0.85: acc 86.23 cost 0.929 shuffled 85.91
+[penalty] floor m=3 tau=0.8: acc 88.09 cost 0.965 shuffled 88.39
+[penalty] floor m=3 tau=0.7: acc 90.26 cost 0.996 shuffled 90.25
+[penalty] floor m=3 tau=0.6: acc 90.35 cost 0.998 shuffled 90.35
+[penalty] floor m=3 tau=0.5: acc 90.43 cost 0.999 shuffled 90.36

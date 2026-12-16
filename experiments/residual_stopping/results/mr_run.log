@@ -1,0 +1,463 @@
+/home/devuser/Git/mgnet/experiments/residual_stopping/train.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ce_sum += float(ce) * y.shape[0]
+[mr_truncate] epoch 1/20 train 46.28% test 55.13% pen 0.000 ratio [0.87, 0.769, 0.97, 0.818] 66s
+[mr_truncate] epoch 2/20 train 63.62% test 68.56% pen 0.000 ratio [0.824, 0.783, 0.916, 0.775] 64s
+[mr_truncate] epoch 3/20 train 70.21% test 73.82% pen 0.000 ratio [0.809, 0.789, 0.924, 0.803] 61s
+[mr_truncate] epoch 4/20 train 73.91% test 72.52% pen 0.000 ratio [0.814, 0.757, 0.909, 0.78] 63s
+[mr_truncate] epoch 5/20 train 76.26% test 76.52% pen 0.000 ratio [0.821, 0.772, 0.894, 0.787] 61s
+[mr_truncate] epoch 6/20 train 78.07% test 78.81% pen 0.000 ratio [0.815, 0.789, 0.881, 0.778] 67s
+[mr_truncate] epoch 7/20 train 79.19% test 79.73% pen 0.000 ratio [0.813, 0.753, 0.877, 0.8] 64s
+[mr_truncate] epoch 8/20 train 80.43% test 79.15% pen 0.000 ratio [0.804, 0.776, 0.881, 0.801] 64s
+[mr_truncate] epoch 9/20 train 81.66% test 81.53% pen 0.000 ratio [0.816, 0.795, 0.892, 0.792] 62s
+[mr_truncate] epoch 10/20 train 82.81% test 82.25% pen 0.000 ratio [0.821, 0.799, 0.871, 0.818] 58s
+[mr_truncate] epoch 11/20 train 83.62% test 81.04% pen 0.000 ratio [0.811, 0.788, 0.867, 0.788] 59s
+[mr_truncate] epoch 12/20 train 84.88% test 83.58% pen 0.000 ratio [0.823, 0.79, 0.879, 0.794] 57s
+[mr_truncate] epoch 13/20 train 86.00% test 84.57% pen 0.000 ratio [0.816, 0.796, 0.88, 0.804] 57s
+[mr_truncate] epoch 14/20 train 87.09% test 85.94% pen 0.000 ratio [0.799, 0.799, 0.883, 0.783] 59s
+[mr_truncate] epoch 15/20 train 88.28% test 86.51% pen 0.000 ratio [0.797, 0.789, 0.882, 0.778] 63s
+[mr_truncate] epoch 16/20 train 89.47% test 86.99% pen 0.000 ratio [0.802, 0.797, 0.882, 0.78] 57s
+[mr_truncate] epoch 17/20 train 90.44% test 87.86% pen 0.000 ratio [0.797, 0.796, 0.882, 0.777] 59s
+[mr_truncate] epoch 18/20 train 91.36% test 88.26% pen 0.000 ratio [0.8, 0.799, 0.876, 0.772] 62s
+[mr_truncate] epoch 19/20 train 92.11% test 88.41% pen 0.000 ratio [0.795, 0.796, 0.879, 0.766] 63s
+[mr_truncate] epoch 20/20 train 92.49% test 88.39% pen 0.000 ratio [0.796, 0.798, 0.877, 0.765] 59s
+[mr_truncate] uniform k=1: {'k': 1, 'acc': 84.61999893188477, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[mr_truncate] uniform k=2: {'k': 2, 'acc': 88.10999989509583, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[mr_truncate] uniform k=3: {'k': 3, 'acc': 88.41000199317932, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[mr_truncate] uniform k=4: {'k': 4, 'acc': 88.3899986743927, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[mr_truncate] tau=0.99: acc 84.62 cost 0.393 steps [1.0, 1.0, 1.0, 1.0] shuffled nan
+[mr_truncate] tau=0.98: acc 84.62 cost 0.393 steps [1.0, 1.0, 1.000100016593933, 1.0] shuffled 84.62
+[mr_truncate] tau=0.97: acc 84.62 cost 0.393 steps [1.0, 1.0, 1.0003000497817993, 1.0] shuffled 84.62
+[mr_truncate] tau=0.95: acc 84.62 cost 0.393 steps [1.0, 1.0, 1.0180000066757202, 1.0] shuffled 84.62
+[mr_truncate] tau=0.9: acc 84.89 cost 0.405 steps [1.030500054359436, 1.0062999725341797, 1.7933000326156616, 1.0] shuffled 84.71
+[mr_truncate] tau=0.85: acc 86.73 cost 0.481 steps [1.3105000257492065, 1.4564000368118286, 3.4388999938964844, 1.0220999717712402] shuffled 86.02
+[mr_truncate] tau=0.8: acc 88.05 cost 0.756 steps [2.664799928665161, 3.085900068283081, 3.9593000411987305, 1.6751999855041504] shuffled 88.02
+[mr_truncate] tau=0.75: acc 88.30 cost 0.984 steps [3.921999931335449, 3.9391000270843506, 3.9993999004364014, 3.2267000675201416] shuffled 88.38
+[mr_truncate] tau=0.7: acc 88.41 cost 1.000 steps [4.0, 3.9990999698638916, 4.0, 3.9144999980926514] shuffled 88.40
+[mr_truncate] tau=0.65: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 3.997999906539917] shuffled 88.39
+[mr_truncate] tau=0.6: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.55: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.5: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.45: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.4: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.35: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.3: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.25: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.2: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.15: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.1: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.05: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.0: acc 88.39 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] floor m=1 tau=0.99: acc 84.62 cost 0.393 shuffled nan
+[mr_truncate] floor m=1 tau=0.97: acc 84.62 cost 0.393 shuffled 84.62
+[mr_truncate] floor m=1 tau=0.95: acc 84.62 cost 0.393 shuffled 84.63
+[mr_truncate] floor m=1 tau=0.9: acc 84.89 cost 0.405 shuffled 84.83
+[mr_truncate] floor m=1 tau=0.85: acc 86.73 cost 0.481 shuffled 86.15
+[mr_truncate] floor m=1 tau=0.8: acc 88.05 cost 0.756 shuffled 88.04
+[mr_truncate] floor m=1 tau=0.7: acc 88.41 cost 1.000 shuffled 88.38
+[mr_truncate] floor m=1 tau=0.6: acc 88.39 cost 1.000 shuffled nan
+[mr_truncate] floor m=1 tau=0.5: acc 88.39 cost 1.000 shuffled nan
+[mr_truncate] floor m=2 tau=0.99: acc 88.11 cost 0.595 shuffled nan
+[mr_truncate] floor m=2 tau=0.97: acc 88.11 cost 0.595 shuffled nan
+[mr_truncate] floor m=2 tau=0.95: acc 88.11 cost 0.595 shuffled 88.11
+[mr_truncate] floor m=2 tau=0.9: acc 88.16 cost 0.601 shuffled 88.11
+[mr_truncate] floor m=2 tau=0.85: acc 88.27 cost 0.620 shuffled 88.11
+[mr_truncate] floor m=2 tau=0.8: acc 88.35 cost 0.798 shuffled 88.32
+[mr_truncate] floor m=2 tau=0.7: acc 88.40 cost 1.000 shuffled 88.39
+[mr_truncate] floor m=2 tau=0.6: acc 88.39 cost 1.000 shuffled nan
+[mr_truncate] floor m=2 tau=0.5: acc 88.39 cost 1.000 shuffled nan
+[mr_truncate] floor m=3 tau=0.99: acc 88.41 cost 0.798 shuffled nan
+[mr_truncate] floor m=3 tau=0.97: acc 88.41 cost 0.798 shuffled nan
+[mr_truncate] floor m=3 tau=0.95: acc 88.41 cost 0.798 shuffled 88.41
+[mr_truncate] floor m=3 tau=0.9: acc 88.46 cost 0.800 shuffled 88.45
+[mr_truncate] floor m=3 tau=0.85: acc 88.53 cost 0.808 shuffled 88.48
+[mr_truncate] floor m=3 tau=0.8: acc 88.41 cost 0.895 shuffled 88.45
+[mr_truncate] floor m=3 tau=0.7: acc 88.40 cost 1.000 shuffled 88.40
+[mr_truncate] floor m=3 tau=0.6: acc 88.39 cost 1.000 shuffled nan
+[mr_truncate] floor m=3 tau=0.5: acc 88.39 cost 1.000 shuffled nan
+/home/devuser/Git/mgnet/experiments/residual_stopping/train.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ce_sum += float(ce) * y.shape[0]
+[mr] epoch 1/20 train 47.14% test 57.31% pen 0.000 ratio [0.895, 0.892, 0.954, 0.838] 74s
+[mr] epoch 2/20 train 64.62% test 70.03% pen 0.000 ratio [0.895, 0.87, 0.936, 0.841] 65s
+[mr] epoch 3/20 train 71.33% test 70.75% pen 0.000 ratio [0.882, 0.83, 0.943, 0.842] 68s
+[mr] epoch 4/20 train 75.20% test 74.88% pen 0.000 ratio [0.871, 0.814, 0.933, 0.863] 34s
+[mr] epoch 5/20 train 77.61% test 77.21% pen 0.000 ratio [0.86, 0.847, 0.926, 0.87] 33s
+[mr] epoch 6/20 train 79.06% test 78.10% pen 0.000 ratio [0.859, 0.832, 0.914, 0.856] 33s
+[mr] epoch 7/20 train 80.59% test 80.56% pen 0.000 ratio [0.866, 0.834, 0.919, 0.868] 33s
+[mr] epoch 8/20 train 81.69% test 79.57% pen 0.000 ratio [0.84, 0.845, 0.919, 0.871] 33s
+[mr] epoch 9/20 train 83.01% test 81.37% pen 0.000 ratio [0.849, 0.849, 0.932, 0.872] 33s
+[mr] epoch 10/20 train 84.35% test 82.20% pen 0.000 ratio [0.854, 0.841, 0.927, 0.87] 33s
+[mr] epoch 11/20 train 85.31% test 80.86% pen 0.000 ratio [0.854, 0.825, 0.926, 0.878] 33s
+[mr] epoch 12/20 train 86.30% test 84.06% pen 0.000 ratio [0.833, 0.838, 0.942, 0.868] 33s
+[mr] epoch 13/20 train 87.37% test 84.97% pen 0.000 ratio [0.829, 0.838, 0.942, 0.878] 33s
+[mr] epoch 14/20 train 88.70% test 86.05% pen 0.000 ratio [0.841, 0.833, 0.934, 0.878] 33s
+[mr] epoch 15/20 train 90.13% test 86.45% pen 0.000 ratio [0.83, 0.838, 0.933, 0.875] 33s
+[mr] epoch 16/20 train 91.18% test 87.18% pen 0.000 ratio [0.835, 0.842, 0.936, 0.858] 33s
+[mr] epoch 17/20 train 92.48% test 87.94% pen 0.000 ratio [0.831, 0.838, 0.938, 0.851] 33s
+[mr] epoch 18/20 train 93.42% test 88.42% pen 0.000 ratio [0.823, 0.845, 0.94, 0.844] 33s
+[mr] epoch 19/20 train 94.15% test 88.80% pen 0.000 ratio [0.823, 0.843, 0.939, 0.842] 33s
+[mr] epoch 20/20 train 94.41% test 88.84% pen 0.000 ratio [0.823, 0.842, 0.939, 0.841] 33s
+[mr] uniform k=1: {'k': 1, 'acc': 17.030000686645508, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[mr] uniform k=2: {'k': 2, 'acc': 52.4399995803833, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[mr] uniform k=3: {'k': 3, 'acc': 80.1800012588501, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[mr] uniform k=4: {'k': 4, 'acc': 88.84000182151794, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[mr] tau=0.99: acc 17.09 cost 0.398 steps [1.0277999639511108, 1.0, 1.0467000007629395, 1.0] shuffled 17.64
+[mr] tau=0.98: acc 18.48 cost 0.406 steps [1.0681999921798706, 1.0, 1.2894999980926514, 1.0003999471664429] shuffled 18.75
+[mr] tau=0.97: acc 21.09 cost 0.418 steps [1.1181000471115112, 1.0, 1.7963999509811401, 1.003499984741211] shuffled 20.47
+[mr] tau=0.95: acc 27.62 cost 0.451 steps [1.2477999925613403, 1.0012999773025513, 3.109499931335449, 1.0708999633789062] shuffled 26.40
+[mr] tau=0.9: acc 48.16 cost 0.571 steps [1.8686000108718872, 1.3970999717712402, 3.968600034713745, 1.9048000574111938] shuffled 45.73
+[mr] tau=0.85: acc 82.22 cost 0.832 steps [3.1384999752044678, 3.0845000743865967, 3.999300003051758, 3.2950000762939453] shuffled 77.60
+[mr] tau=0.8: acc 88.26 cost 0.977 steps [3.8766000270843506, 3.8970999717712402, 3.9997000694274902, 3.9168999195098877] shuffled 87.39
+[mr] tau=0.75: acc 88.79 cost 0.998 steps [3.988800048828125, 3.9948999881744385, 4.0, 3.995500087738037] shuffled 88.72
+[mr] tau=0.7: acc 88.84 cost 1.000 steps [3.9983999729156494, 4.0, 4.0, 4.0] shuffled 88.82
+[mr] tau=0.65: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.6: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.55: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.5: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.45: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.4: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.35: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.3: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.25: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.2: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.15: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.1: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.05: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.0: acc 88.84 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] floor m=1 tau=0.99: acc 17.09 cost 0.398 shuffled 17.59
+[mr] floor m=1 tau=0.97: acc 21.09 cost 0.418 shuffled 20.38
+[mr] floor m=1 tau=0.95: acc 27.62 cost 0.451 shuffled 26.36
+[mr] floor m=1 tau=0.9: acc 48.16 cost 0.571 shuffled 45.77
+[mr] floor m=1 tau=0.85: acc 82.22 cost 0.832 shuffled 77.42
+[mr] floor m=1 tau=0.8: acc 88.26 cost 0.977 shuffled 87.44
+[mr] floor m=1 tau=0.7: acc 88.84 cost 1.000 shuffled 88.83
+[mr] floor m=1 tau=0.6: acc 88.84 cost 1.000 shuffled nan
+[mr] floor m=1 tau=0.5: acc 88.84 cost 1.000 shuffled nan
+[mr] floor m=2 tau=0.99: acc 53.19 cost 0.596 shuffled 52.92
+[mr] floor m=2 tau=0.97: acc 57.31 cost 0.603 shuffled 56.74
+[mr] floor m=2 tau=0.95: acc 60.73 cost 0.610 shuffled 60.05
+[mr] floor m=2 tau=0.9: acc 66.17 cost 0.651 shuffled 64.11
+[mr] floor m=2 tau=0.85: acc 83.91 cost 0.848 shuffled 80.29
+[mr] floor m=2 tau=0.8: acc 88.33 cost 0.979 shuffled 87.83
+[mr] floor m=2 tau=0.7: acc 88.84 cost 1.000 shuffled 88.83
+[mr] floor m=2 tau=0.6: acc 88.84 cost 1.000 shuffled nan
+[mr] floor m=2 tau=0.5: acc 88.84 cost 1.000 shuffled nan
+[mr] floor m=3 tau=0.99: acc 80.28 cost 0.798 shuffled 80.21
+[mr] floor m=3 tau=0.97: acc 80.74 cost 0.800 shuffled 80.55
+[mr] floor m=3 tau=0.95: acc 81.42 cost 0.803 shuffled 81.18
+[mr] floor m=3 tau=0.9: acc 82.40 cost 0.812 shuffled 82.14
+[mr] floor m=3 tau=0.85: acc 86.63 cost 0.902 shuffled 85.15
+[mr] floor m=3 tau=0.8: acc 88.45 cost 0.986 shuffled 88.28
+[mr] floor m=3 tau=0.7: acc 88.84 cost 1.000 shuffled 88.84
+[mr] floor m=3 tau=0.6: acc 88.84 cost 1.000 shuffled nan
+[mr] floor m=3 tau=0.5: acc 88.84 cost 1.000 shuffled nan
+/home/devuser/Git/mgnet/experiments/residual_stopping/train.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ce_sum += float(ce) * y.shape[0]
+[mr_truncate] epoch 1/20 train 45.57% test 57.37% pen 0.000 ratio [0.833, 0.797, 0.932, 0.819] 31s
+[mr_truncate] epoch 2/20 train 63.61% test 69.53% pen 0.000 ratio [0.793, 0.774, 0.877, 0.807] 28s
+[mr_truncate] epoch 3/20 train 70.60% test 71.55% pen 0.000 ratio [0.8, 0.767, 0.883, 0.782] 28s
+[mr_truncate] epoch 4/20 train 73.90% test 73.44% pen 0.000 ratio [0.803, 0.774, 0.835, 0.787] 28s
+[mr_truncate] epoch 5/20 train 76.49% test 73.41% pen 0.000 ratio [0.811, 0.781, 0.872, 0.788] 28s
+[mr_truncate] epoch 6/20 train 77.96% test 76.43% pen 0.000 ratio [0.796, 0.801, 0.846, 0.793] 28s
+[mr_truncate] epoch 7/20 train 79.17% test 76.63% pen 0.000 ratio [0.807, 0.783, 0.834, 0.803] 28s
+[mr_truncate] epoch 8/20 train 80.61% test 80.83% pen 0.000 ratio [0.813, 0.804, 0.856, 0.79] 28s
+[mr_truncate] epoch 9/20 train 81.47% test 79.53% pen 0.000 ratio [0.802, 0.804, 0.862, 0.809] 28s
+[mr_truncate] epoch 10/20 train 82.69% test 81.28% pen 0.000 ratio [0.802, 0.801, 0.868, 0.779] 28s
+[mr_truncate] epoch 11/20 train 83.74% test 82.28% pen 0.000 ratio [0.787, 0.8, 0.858, 0.787] 28s
+[mr_truncate] epoch 12/20 train 84.69% test 84.11% pen 0.000 ratio [0.784, 0.804, 0.86, 0.786] 28s
+[mr_truncate] epoch 13/20 train 85.96% test 84.92% pen 0.000 ratio [0.798, 0.797, 0.861, 0.776] 28s
+[mr_truncate] epoch 14/20 train 87.04% test 85.66% pen 0.000 ratio [0.793, 0.801, 0.867, 0.788] 28s
+[mr_truncate] epoch 15/20 train 88.25% test 85.62% pen 0.000 ratio [0.793, 0.805, 0.861, 0.773] 28s
+[mr_truncate] epoch 16/20 train 89.35% test 87.67% pen 0.000 ratio [0.788, 0.806, 0.872, 0.759] 27s
+[mr_truncate] epoch 17/20 train 90.48% test 88.01% pen 0.000 ratio [0.791, 0.797, 0.875, 0.753] 28s
+[mr_truncate] epoch 18/20 train 91.35% test 88.21% pen 0.000 ratio [0.787, 0.795, 0.874, 0.748] 28s
+[mr_truncate] epoch 19/20 train 92.05% test 88.58% pen 0.000 ratio [0.786, 0.799, 0.877, 0.746] 28s
+[mr_truncate] epoch 20/20 train 92.55% test 88.67% pen 0.000 ratio [0.785, 0.799, 0.877, 0.745] 28s
+[mr_truncate] uniform k=1: {'k': 1, 'acc': 83.81999731063843, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[mr_truncate] uniform k=2: {'k': 2, 'acc': 88.09000253677368, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[mr_truncate] uniform k=3: {'k': 3, 'acc': 88.49999904632568, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[mr_truncate] uniform k=4: {'k': 4, 'acc': 88.66999745368958, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[mr_truncate] tau=0.99: acc 83.82 cost 0.393 steps [1.0, 1.0, 1.000100016593933, 1.0] shuffled 83.82
+[mr_truncate] tau=0.98: acc 83.83 cost 0.393 steps [1.0, 1.0, 1.0012999773025513, 1.0] shuffled 83.81
+[mr_truncate] tau=0.97: acc 83.82 cost 0.393 steps [1.0003000497817993, 1.0, 1.0092999935150146, 1.0] shuffled 83.83
+[mr_truncate] tau=0.95: acc 83.90 cost 0.394 steps [1.0027999877929688, 1.0, 1.06850004196167, 1.0] shuffled 83.86
+[mr_truncate] tau=0.9: acc 84.26 cost 0.415 steps [1.0535000562667847, 1.042199969291687, 2.252700090408325, 1.000100016593933] shuffled 84.29
+[mr_truncate] tau=0.85: acc 86.19 cost 0.487 steps [1.3063000440597534, 1.5801000595092773, 3.6784000396728516, 1.0096999406814575] shuffled 85.90
+[mr_truncate] tau=0.8: acc 88.06 cost 0.680 steps [2.19320011138916, 2.9928998947143555, 3.977099895477295, 1.3202999830245972] shuffled 87.68
+[mr_truncate] tau=0.75: acc 88.62 cost 0.936 steps [3.623199939727783, 3.9138998985290527, 3.999799966812134, 2.606800079345703] shuffled 88.52
+[mr_truncate] tau=0.7: acc 88.67 cost 0.999 steps [3.996799945831299, 3.9988999366760254, 4.0, 3.79229998588562] shuffled 88.64
+[mr_truncate] tau=0.65: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 3.99429988861084] shuffled 88.67
+[mr_truncate] tau=0.6: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.55: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.5: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.45: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.4: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.35: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.3: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.25: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.2: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.15: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.1: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.05: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.0: acc 88.67 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] floor m=1 tau=0.99: acc 83.82 cost 0.393 shuffled 83.82
+[mr_truncate] floor m=1 tau=0.97: acc 83.82 cost 0.393 shuffled 83.83
+[mr_truncate] floor m=1 tau=0.95: acc 83.90 cost 0.394 shuffled 83.85
+[mr_truncate] floor m=1 tau=0.9: acc 84.26 cost 0.415 shuffled 84.34
+[mr_truncate] floor m=1 tau=0.85: acc 86.19 cost 0.487 shuffled 85.97
+[mr_truncate] floor m=1 tau=0.8: acc 88.06 cost 0.680 shuffled 87.73
+[mr_truncate] floor m=1 tau=0.7: acc 88.67 cost 0.999 shuffled 88.64
+[mr_truncate] floor m=1 tau=0.6: acc 88.67 cost 1.000 shuffled nan
+[mr_truncate] floor m=1 tau=0.5: acc 88.67 cost 1.000 shuffled nan
+[mr_truncate] floor m=2 tau=0.99: acc 88.09 cost 0.595 shuffled nan
+[mr_truncate] floor m=2 tau=0.97: acc 88.09 cost 0.595 shuffled nan
+[mr_truncate] floor m=2 tau=0.95: acc 88.09 cost 0.595 shuffled 88.09
+[mr_truncate] floor m=2 tau=0.9: acc 88.13 cost 0.604 shuffled 88.10
+[mr_truncate] floor m=2 tau=0.85: acc 88.20 cost 0.643 shuffled 88.11
+[mr_truncate] floor m=2 tau=0.8: acc 88.48 cost 0.773 shuffled 88.42
+[mr_truncate] floor m=2 tau=0.7: acc 88.67 cost 0.999 shuffled 88.66
+[mr_truncate] floor m=2 tau=0.6: acc 88.67 cost 1.000 shuffled nan
+[mr_truncate] floor m=2 tau=0.5: acc 88.67 cost 1.000 shuffled nan
+[mr_truncate] floor m=3 tau=0.99: acc 88.50 cost 0.798 shuffled nan
+[mr_truncate] floor m=3 tau=0.97: acc 88.50 cost 0.798 shuffled nan
+[mr_truncate] floor m=3 tau=0.95: acc 88.50 cost 0.798 shuffled 88.50
+[mr_truncate] floor m=3 tau=0.9: acc 88.55 cost 0.802 shuffled 88.49
+[mr_truncate] floor m=3 tau=0.85: acc 88.58 cost 0.820 shuffled 88.48
+[mr_truncate] floor m=3 tau=0.8: acc 88.61 cost 0.883 shuffled 88.54
+[mr_truncate] floor m=3 tau=0.7: acc 88.66 cost 1.000 shuffled 88.68
+[mr_truncate] floor m=3 tau=0.6: acc 88.67 cost 1.000 shuffled nan
+[mr_truncate] floor m=3 tau=0.5: acc 88.67 cost 1.000 shuffled nan
+/home/devuser/Git/mgnet/experiments/residual_stopping/train.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ce_sum += float(ce) * y.shape[0]
+[mr] epoch 1/20 train 46.05% test 58.74% pen 0.000 ratio [0.897, 0.878, 0.931, 0.831] 35s
+[mr] epoch 2/20 train 64.82% test 68.58% pen 0.000 ratio [0.856, 0.86, 0.904, 0.865] 33s
+[mr] epoch 3/20 train 71.87% test 73.34% pen 0.000 ratio [0.849, 0.843, 0.894, 0.832] 33s
+[mr] epoch 4/20 train 75.52% test 74.22% pen 0.000 ratio [0.846, 0.838, 0.917, 0.839] 33s
+[mr] epoch 5/20 train 77.71% test 72.58% pen 0.000 ratio [0.839, 0.82, 0.897, 0.877] 33s
+[mr] epoch 6/20 train 79.34% test 77.66% pen 0.000 ratio [0.846, 0.828, 0.904, 0.849] 33s
+[mr] epoch 7/20 train 80.63% test 77.71% pen 0.000 ratio [0.838, 0.834, 0.912, 0.855] 33s
+[mr] epoch 8/20 train 81.96% test 81.40% pen 0.000 ratio [0.835, 0.833, 0.923, 0.856] 33s
+[mr] epoch 9/20 train 82.67% test 82.07% pen 0.000 ratio [0.826, 0.841, 0.905, 0.868] 33s
+[mr] epoch 10/20 train 84.09% test 81.72% pen 0.000 ratio [0.825, 0.836, 0.921, 0.865] 33s
+[mr] epoch 11/20 train 85.19% test 83.79% pen 0.000 ratio [0.804, 0.817, 0.914, 0.86] 33s
+[mr] epoch 12/20 train 86.11% test 84.32% pen 0.000 ratio [0.81, 0.829, 0.907, 0.858] 33s
+[mr] epoch 13/20 train 87.29% test 85.25% pen 0.000 ratio [0.808, 0.837, 0.914, 0.854] 33s
+[mr] epoch 14/20 train 88.57% test 85.05% pen 0.000 ratio [0.801, 0.828, 0.918, 0.859] 33s
+[mr] epoch 15/20 train 89.80% test 86.42% pen 0.000 ratio [0.802, 0.838, 0.922, 0.855] 33s
+[mr] epoch 16/20 train 91.18% test 87.63% pen 0.000 ratio [0.794, 0.824, 0.927, 0.852] 33s
+[mr] epoch 17/20 train 92.34% test 87.79% pen 0.000 ratio [0.786, 0.819, 0.928, 0.84] 33s
+[mr] epoch 18/20 train 93.26% test 88.06% pen 0.000 ratio [0.789, 0.822, 0.933, 0.838] 33s
+[mr] epoch 19/20 train 93.93% test 88.58% pen 0.000 ratio [0.786, 0.821, 0.93, 0.832] 33s
+[mr] epoch 20/20 train 94.36% test 88.55% pen 0.000 ratio [0.784, 0.821, 0.93, 0.832] 33s
+[mr] uniform k=1: {'k': 1, 'acc': 37.310001254081726, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[mr] uniform k=2: {'k': 2, 'acc': 57.77999758720398, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[mr] uniform k=3: {'k': 3, 'acc': 68.27999949455261, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[mr] uniform k=4: {'k': 4, 'acc': 88.55000138282776, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[mr] tau=0.99: acc 37.60 cost 0.399 steps [1.0370999574661255, 1.0, 1.0003000497817993, 1.0] shuffled 37.58
+[mr] tau=0.98: acc 37.93 cost 0.404 steps [1.069200038909912, 1.0003000497817993, 1.020400047302246, 1.0017000436782837] shuffled 37.69
+[mr] tau=0.97: acc 38.42 cost 0.411 steps [1.107300043106079, 1.0044000148773193, 1.1931999921798706, 1.0075000524520874] shuffled 37.77
+[mr] tau=0.95: acc 40.92 cost 0.438 steps [1.1944999694824219, 1.0885000228881836, 2.2922000885009766, 1.0430999994277954] shuffled 39.80
+[mr] tau=0.9: acc 60.98 cost 0.553 steps [1.5476000308990479, 2.24399995803833, 3.9363999366760254, 1.6092000007629395] shuffled 58.85
+[mr] tau=0.85: acc 79.35 cost 0.712 steps [2.2418999671936035, 3.5650999546051025, 3.9992001056671143, 2.6566998958587646] shuffled 76.60
+[mr] tau=0.8: acc 87.27 cost 0.909 steps [3.4314000606536865, 3.911799907684326, 4.0, 3.5243000984191895] shuffled 85.01
+[mr] tau=0.75: acc 88.48 cost 0.996 steps [3.9788999557495117, 3.989300012588501, 4.0, 3.912400007247925] shuffled 88.38
+[mr] tau=0.7: acc 88.55 cost 1.000 steps [3.999799966812134, 3.9997000694274902, 4.0, 3.998300075531006] shuffled 88.54
+[mr] tau=0.65: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.6: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.55: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.5: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.45: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.4: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.35: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.3: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.25: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.2: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.15: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.1: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.05: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.0: acc 88.55 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] floor m=1 tau=0.99: acc 37.60 cost 0.399 shuffled 37.57
+[mr] floor m=1 tau=0.97: acc 38.42 cost 0.411 shuffled 37.86
+[mr] floor m=1 tau=0.95: acc 40.92 cost 0.438 shuffled 39.89
+[mr] floor m=1 tau=0.9: acc 60.98 cost 0.553 shuffled 59.05
+[mr] floor m=1 tau=0.85: acc 79.35 cost 0.712 shuffled 76.46
+[mr] floor m=1 tau=0.8: acc 87.27 cost 0.909 shuffled 85.08
+[mr] floor m=1 tau=0.7: acc 88.55 cost 1.000 shuffled 88.55
+[mr] floor m=1 tau=0.6: acc 88.55 cost 1.000 shuffled nan
+[mr] floor m=1 tau=0.5: acc 88.55 cost 1.000 shuffled nan
+[mr] floor m=2 tau=0.99: acc 57.78 cost 0.595 shuffled nan
+[mr] floor m=2 tau=0.97: acc 58.10 cost 0.597 shuffled 58.13
+[mr] floor m=2 tau=0.95: acc 60.75 cost 0.608 shuffled 60.42
+[mr] floor m=2 tau=0.9: acc 69.78 cost 0.654 shuffled 68.92
+[mr] floor m=2 tau=0.85: acc 80.60 cost 0.745 shuffled 78.39
+[mr] floor m=2 tau=0.8: acc 87.33 cost 0.914 shuffled 85.08
+[mr] floor m=2 tau=0.7: acc 88.55 cost 1.000 shuffled 88.55
+[mr] floor m=2 tau=0.6: acc 88.55 cost 1.000 shuffled nan
+[mr] floor m=2 tau=0.5: acc 88.55 cost 1.000 shuffled nan
+[mr] floor m=3 tau=0.99: acc 68.28 cost 0.798 shuffled nan
+[mr] floor m=3 tau=0.97: acc 68.39 cost 0.798 shuffled 68.35
+[mr] floor m=3 tau=0.95: acc 69.24 cost 0.802 shuffled 69.16
+[mr] floor m=3 tau=0.9: acc 73.31 cost 0.821 shuffled 72.70
+[mr] floor m=3 tau=0.85: acc 81.09 cost 0.867 shuffled 79.09
+[mr] floor m=3 tau=0.8: acc 87.51 cost 0.951 shuffled 85.36
+[mr] floor m=3 tau=0.7: acc 88.55 cost 1.000 shuffled 88.55
+[mr] floor m=3 tau=0.6: acc 88.55 cost 1.000 shuffled nan
+[mr] floor m=3 tau=0.5: acc 88.55 cost 1.000 shuffled nan
+/home/devuser/Git/mgnet/experiments/residual_stopping/train.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ce_sum += float(ce) * y.shape[0]
+[mr_truncate] epoch 1/20 train 46.65% test 57.35% pen 0.000 ratio [0.902, 0.83, 0.966, 0.72] 31s
+[mr_truncate] epoch 2/20 train 64.45% test 68.33% pen 0.000 ratio [0.842, 0.827, 0.933, 0.736] 30s
+[mr_truncate] epoch 3/20 train 71.24% test 72.67% pen 0.000 ratio [0.835, 0.838, 0.889, 0.732] 30s
+[mr_truncate] epoch 4/20 train 74.46% test 76.28% pen 0.000 ratio [0.827, 0.79, 0.915, 0.775] 28s
+[mr_truncate] epoch 5/20 train 76.70% test 74.84% pen 0.000 ratio [0.837, 0.821, 0.883, 0.755] 28s
+[mr_truncate] epoch 6/20 train 77.96% test 72.27% pen 0.000 ratio [0.843, 0.8, 0.898, 0.77] 28s
+[mr_truncate] epoch 7/20 train 79.13% test 77.87% pen 0.000 ratio [0.849, 0.797, 0.861, 0.776] 28s
+[mr_truncate] epoch 8/20 train 80.41% test 80.22% pen 0.000 ratio [0.835, 0.813, 0.872, 0.779] 28s
+[mr_truncate] epoch 9/20 train 81.62% test 80.60% pen 0.000 ratio [0.823, 0.799, 0.909, 0.781] 28s
+[mr_truncate] epoch 10/20 train 82.73% test 80.41% pen 0.000 ratio [0.834, 0.826, 0.89, 0.775] 28s
+[mr_truncate] epoch 11/20 train 83.72% test 83.14% pen 0.000 ratio [0.828, 0.812, 0.87, 0.766] 28s
+[mr_truncate] epoch 12/20 train 84.95% test 84.03% pen 0.000 ratio [0.836, 0.831, 0.886, 0.782] 28s
+[mr_truncate] epoch 13/20 train 85.88% test 84.03% pen 0.000 ratio [0.821, 0.831, 0.891, 0.775] 28s
+[mr_truncate] epoch 14/20 train 87.08% test 84.82% pen 0.000 ratio [0.825, 0.807, 0.887, 0.757] 28s
+[mr_truncate] epoch 15/20 train 88.15% test 86.27% pen 0.000 ratio [0.826, 0.823, 0.879, 0.748] 28s
+[mr_truncate] epoch 16/20 train 89.40% test 86.78% pen 0.000 ratio [0.816, 0.813, 0.876, 0.751] 28s
+[mr_truncate] epoch 17/20 train 90.55% test 87.75% pen 0.000 ratio [0.822, 0.806, 0.885, 0.744] 28s
+[mr_truncate] epoch 18/20 train 91.43% test 88.17% pen 0.000 ratio [0.815, 0.813, 0.885, 0.742] 28s
+[mr_truncate] epoch 19/20 train 92.13% test 88.64% pen 0.000 ratio [0.815, 0.812, 0.883, 0.742] 28s
+[mr_truncate] epoch 20/20 train 92.33% test 88.68% pen 0.000 ratio [0.814, 0.812, 0.885, 0.742] 28s
+[mr_truncate] uniform k=1: {'k': 1, 'acc': 84.54999923706055, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[mr_truncate] uniform k=2: {'k': 2, 'acc': 87.9800021648407, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[mr_truncate] uniform k=3: {'k': 3, 'acc': 88.42999935150146, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[mr_truncate] uniform k=4: {'k': 4, 'acc': 88.67999911308289, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[mr_truncate] tau=0.99: acc 84.55 cost 0.393 steps [1.0, 1.0, 1.003999948501587, 1.0] shuffled 84.55
+[mr_truncate] tau=0.98: acc 84.55 cost 0.393 steps [1.0, 1.0, 1.0145000219345093, 1.0] shuffled 84.56
+[mr_truncate] tau=0.97: acc 84.58 cost 0.393 steps [1.0, 1.0, 1.042799949645996, 1.0] shuffled 84.58
+[mr_truncate] tau=0.95: acc 84.61 cost 0.395 steps [1.0003000497817993, 1.0, 1.204699993133545, 1.0] shuffled 84.64
+[mr_truncate] tau=0.9: acc 84.83 cost 0.422 steps [1.097499966621399, 1.0604000091552734, 2.2200000286102295, 1.0] shuffled 84.73
+[mr_truncate] tau=0.85: acc 87.04 cost 0.562 steps [1.750100016593933, 1.8184000253677368, 3.430299997329712, 1.0618000030517578] shuffled 86.60
+[mr_truncate] tau=0.8: acc 88.38 cost 0.842 steps [3.156100034713745, 3.3847999572753906, 3.9619998931884766, 1.5118999481201172] shuffled 88.16
+[mr_truncate] tau=0.75: acc 88.72 cost 0.985 steps [3.9382998943328857, 3.934299945831299, 3.9990999698638916, 2.501300096511841] shuffled 88.60
+[mr_truncate] tau=0.7: acc 88.70 cost 0.999 steps [3.9992001056671143, 3.994999885559082, 4.0, 3.563800096511841] shuffled 88.67
+[mr_truncate] tau=0.65: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 3.959199905395508] shuffled 88.68
+[mr_truncate] tau=0.6: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 3.9992001056671143] shuffled 88.68
+[mr_truncate] tau=0.55: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.5: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.45: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.4: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.35: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.3: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.25: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.2: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.15: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.1: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.05: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] tau=0.0: acc 88.68 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr_truncate] floor m=1 tau=0.99: acc 84.55 cost 0.393 shuffled 84.55
+[mr_truncate] floor m=1 tau=0.97: acc 84.58 cost 0.393 shuffled 84.55
+[mr_truncate] floor m=1 tau=0.95: acc 84.61 cost 0.395 shuffled 84.55
+[mr_truncate] floor m=1 tau=0.9: acc 84.83 cost 0.422 shuffled 84.73
+[mr_truncate] floor m=1 tau=0.85: acc 87.04 cost 0.562 shuffled 86.68
+[mr_truncate] floor m=1 tau=0.8: acc 88.38 cost 0.842 shuffled 88.04
+[mr_truncate] floor m=1 tau=0.7: acc 88.70 cost 0.999 shuffled 88.66
+[mr_truncate] floor m=1 tau=0.6: acc 88.68 cost 1.000 shuffled 88.68
+[mr_truncate] floor m=1 tau=0.5: acc 88.68 cost 1.000 shuffled nan
+[mr_truncate] floor m=2 tau=0.99: acc 87.98 cost 0.595 shuffled 87.98
+[mr_truncate] floor m=2 tau=0.97: acc 87.98 cost 0.595 shuffled 87.97
+[mr_truncate] floor m=2 tau=0.95: acc 88.01 cost 0.596 shuffled 87.96
+[mr_truncate] floor m=2 tau=0.9: acc 88.01 cost 0.609 shuffled 87.95
+[mr_truncate] floor m=2 tau=0.85: acc 88.22 cost 0.683 shuffled 87.97
+[mr_truncate] floor m=2 tau=0.8: acc 88.57 cost 0.881 shuffled 88.44
+[mr_truncate] floor m=2 tau=0.7: acc 88.70 cost 0.999 shuffled 88.70
+[mr_truncate] floor m=2 tau=0.6: acc 88.68 cost 1.000 shuffled 88.68
+[mr_truncate] floor m=2 tau=0.5: acc 88.68 cost 1.000 shuffled nan
+[mr_truncate] floor m=3 tau=0.99: acc 88.43 cost 0.798 shuffled nan
+[mr_truncate] floor m=3 tau=0.97: acc 88.42 cost 0.798 shuffled 88.43
+[mr_truncate] floor m=3 tau=0.95: acc 88.41 cost 0.798 shuffled 88.42
+[mr_truncate] floor m=3 tau=0.9: acc 88.39 cost 0.803 shuffled 88.43
+[mr_truncate] floor m=3 tau=0.85: acc 88.43 cost 0.836 shuffled 88.47
+[mr_truncate] floor m=3 tau=0.8: acc 88.55 cost 0.936 shuffled 88.64
+[mr_truncate] floor m=3 tau=0.7: acc 88.70 cost 0.999 shuffled 88.69
+[mr_truncate] floor m=3 tau=0.6: acc 88.68 cost 1.000 shuffled 88.68
+[mr_truncate] floor m=3 tau=0.5: acc 88.68 cost 1.000 shuffled nan
+/home/devuser/Git/mgnet/experiments/residual_stopping/train.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ce_sum += float(ce) * y.shape[0]
+[mr] epoch 1/20 train 46.79% test 56.06% pen 0.000 ratio [0.943, 0.894, 0.964, 0.812] 38s
+[mr] epoch 2/20 train 64.71% test 68.14% pen 0.000 ratio [0.917, 0.856, 0.938, 0.849] 36s
+[mr] epoch 3/20 train 71.39% test 72.89% pen 0.000 ratio [0.895, 0.836, 0.938, 0.824] 36s
+[mr] epoch 4/20 train 75.09% test 77.22% pen 0.000 ratio [0.895, 0.847, 0.915, 0.859] 36s
+[mr] epoch 5/20 train 77.10% test 75.50% pen 0.000 ratio [0.895, 0.838, 0.925, 0.845] 36s
+[mr] epoch 6/20 train 79.00% test 74.67% pen 0.000 ratio [0.882, 0.853, 0.936, 0.85] 36s
+[mr] epoch 7/20 train 80.05% test 80.46% pen 0.000 ratio [0.874, 0.842, 0.917, 0.849] 36s
+[mr] epoch 8/20 train 81.60% test 80.07% pen 0.000 ratio [0.88, 0.823, 0.897, 0.88] 36s
+[mr] epoch 9/20 train 82.57% test 79.64% pen 0.000 ratio [0.89, 0.839, 0.933, 0.857] 36s
+[mr] epoch 10/20 train 83.70% test 82.09% pen 0.000 ratio [0.878, 0.845, 0.928, 0.836] 36s
+[mr] epoch 11/20 train 84.90% test 83.99% pen 0.000 ratio [0.861, 0.839, 0.925, 0.85] 36s
+[mr] epoch 12/20 train 86.24% test 84.30% pen 0.000 ratio [0.87, 0.83, 0.923, 0.845] 36s
+[mr] epoch 13/20 train 87.16% test 83.98% pen 0.000 ratio [0.845, 0.853, 0.922, 0.86] 36s
+[mr] epoch 14/20 train 88.52% test 85.38% pen 0.000 ratio [0.857, 0.84, 0.929, 0.854] 36s
+[mr] epoch 15/20 train 89.67% test 87.03% pen 0.000 ratio [0.842, 0.829, 0.929, 0.848] 36s
+[mr] epoch 16/20 train 91.08% test 87.49% pen 0.000 ratio [0.835, 0.838, 0.927, 0.845] 36s
+[mr] epoch 17/20 train 92.21% test 87.79% pen 0.000 ratio [0.837, 0.831, 0.925, 0.831] 37s
+[mr] epoch 18/20 train 93.11% test 88.25% pen 0.000 ratio [0.83, 0.833, 0.928, 0.83] 36s
+[mr] epoch 19/20 train 93.72% test 88.51% pen 0.000 ratio [0.827, 0.832, 0.927, 0.828] 36s
+[mr] epoch 20/20 train 94.25% test 88.66% pen 0.000 ratio [0.827, 0.831, 0.928, 0.826] 36s
+[mr] uniform k=1: {'k': 1, 'acc': 24.3599995970726, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[mr] uniform k=2: {'k': 2, 'acc': 44.62999999523163, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[mr] uniform k=3: {'k': 3, 'acc': 77.05000042915344, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[mr] uniform k=4: {'k': 4, 'acc': 88.66000175476074, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[mr] tau=0.99: acc 27.49 cost 0.422 steps [1.1684000492095947, 1.0, 1.3214999437332153, 1.0002000331878662] shuffled 25.81
+[mr] tau=0.98: acc 30.55 cost 0.449 steps [1.3229000568389893, 1.003100037574768, 1.763800024986267, 1.0003999471664429] shuffled 27.80
+[mr] tau=0.97: acc 33.81 cost 0.487 steps [1.5312000513076782, 1.023800015449524, 2.285799980163574, 1.0011999607086182] shuffled 30.42
+[mr] tau=0.95: acc 41.48 cost 0.587 steps [2.0820000171661377, 1.2350000143051147, 3.117300033569336, 1.0055999755859375] shuffled 38.43
+[mr] tau=0.9: acc 66.10 cost 0.800 steps [3.200500011444092, 2.1586999893188477, 3.8859000205993652, 1.2259000539779663] shuffled 63.36
+[mr] tau=0.85: acc 83.77 cost 0.947 steps [3.8749001026153564, 3.210200071334839, 3.995500087738037, 2.5334999561309814] shuffled 81.71
+[mr] tau=0.8: acc 88.15 cost 0.992 steps [3.9939000606536865, 3.8441998958587646, 4.0, 3.5762999057769775] shuffled 87.30
+[mr] tau=0.75: acc 88.64 cost 0.999 steps [3.9999001026153564, 3.978300094604492, 4.0, 3.959199905395508] shuffled 88.48
+[mr] tau=0.7: acc 88.65 cost 1.000 steps [4.0, 3.9981000423431396, 4.0, 3.9997000694274902] shuffled 88.65
+[mr] tau=0.65: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.6: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.55: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.5: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.45: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.4: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.35: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.3: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.25: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.2: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.15: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.1: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.05: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] tau=0.0: acc 88.66 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[mr] floor m=1 tau=0.99: acc 27.49 cost 0.422 shuffled 25.64
+[mr] floor m=1 tau=0.97: acc 33.81 cost 0.487 shuffled 30.41
+[mr] floor m=1 tau=0.95: acc 41.48 cost 0.587 shuffled 38.36
+[mr] floor m=1 tau=0.9: acc 66.10 cost 0.800 shuffled 63.24
+[mr] floor m=1 tau=0.85: acc 83.77 cost 0.947 shuffled 81.38
+[mr] floor m=1 tau=0.8: acc 88.15 cost 0.992 shuffled 87.32
+[mr] floor m=1 tau=0.7: acc 88.65 cost 1.000 shuffled 88.65
+[mr] floor m=1 tau=0.6: acc 88.66 cost 1.000 shuffled nan
+[mr] floor m=1 tau=0.5: acc 88.66 cost 1.000 shuffled nan
+[mr] floor m=2 tau=0.99: acc 46.22 cost 0.605 shuffled 45.79
+[mr] floor m=2 tau=0.97: acc 51.61 cost 0.634 shuffled 49.64
+[mr] floor m=2 tau=0.95: acc 57.09 cost 0.682 shuffled 53.75
+[mr] floor m=2 tau=0.9: acc 70.79 cost 0.818 shuffled 67.47
+[mr] floor m=2 tau=0.85: acc 84.26 cost 0.950 shuffled 82.14
+[mr] floor m=2 tau=0.8: acc 88.21 cost 0.993 shuffled 87.40
+[mr] floor m=2 tau=0.7: acc 88.65 cost 1.000 shuffled 88.66
+[mr] floor m=2 tau=0.6: acc 88.66 cost 1.000 shuffled nan
+[mr] floor m=2 tau=0.5: acc 88.66 cost 1.000 shuffled nan
+[mr] floor m=3 tau=0.99: acc 77.04 cost 0.798 shuffled 77.05
+[mr] floor m=3 tau=0.97: acc 77.44 cost 0.800 shuffled 77.27
+[mr] floor m=3 tau=0.95: acc 78.11 cost 0.805 shuffled 77.73
+[mr] floor m=3 tau=0.9: acc 80.20 cost 0.855 shuffled 80.51
+[mr] floor m=3 tau=0.85: acc 85.98 cost 0.958 shuffled 85.89
+[mr] floor m=3 tau=0.8: acc 88.38 cost 0.994 shuffled 88.26
+[mr] floor m=3 tau=0.7: acc 88.66 cost 1.000 shuffled 88.66
+[mr] floor m=3 tau=0.6: acc 88.66 cost 1.000 shuffled nan
+[mr] floor m=3 tau=0.5: acc 88.66 cost 1.000 shuffled nan
+ALL DONE

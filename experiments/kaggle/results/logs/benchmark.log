@@ -1,0 +1,4 @@
+/kaggle/working/mgnet/experiments/residual_stopping/train.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ce_sum += float(ce) * y.shape[0]
+[benchmark] epoch 1/1 train 43.75% test 52.81% pen 0.000 ratio [3.241, 2.581, 1.951, 1.195] 26s

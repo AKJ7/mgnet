@@ -1,0 +1,23 @@
+{
+ "device": "xpu",
+ "epochs": 1,
+ "batch": 512,
+ "lr": 0.1,
+ "runs": {
+  "V": {
+   "train_acc": 47.44281572164948,
+   "test_acc_running_stats": 61.89,
+   "test_acc_batch_stats": 61.92
+  },
+  "V, symmetric post": {
+   "train_acc": 47.56966817010309,
+   "test_acc_running_stats": 28.58,
+   "test_acc_batch_stats": 61.22
+  },
+  "FMG": {
+   "train_acc": 46.38571198453608,
+   "test_acc_running_stats": 53.94,
+   "test_acc_batch_stats": 61.02
+  }
+ }
+}

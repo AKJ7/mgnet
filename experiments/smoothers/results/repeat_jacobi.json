@@ -1,0 +1,17 @@
+{
+ "note": "Two runs of the identical Jacobi configuration (64 channels, 4 steps per level, batch 128, lr 0.1, seed 0, 5 epochs) on the XPU: test accuracy per epoch. The first is from cheb_compare.py, the second from smoother_compare.py; the XPU kernels are not bitwise deterministic.",
+ "run_1": [
+  38.3,
+  62.46,
+  73.44,
+  80.68,
+  82.84
+ ],
+ "run_2": [
+  54.68,
+  67.74,
+  73.43,
+  80.58,
+  83.19
+ ]
+}

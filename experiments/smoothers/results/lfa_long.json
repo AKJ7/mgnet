@@ -1,0 +1,40 @@
+{
+ "device": "xpu",
+ "n_frequencies": 32,
+ "levels": {
+  "baseline_long": [
+   {
+    "smoothing": 81.01178167484964,
+    "asymptotic": 125.50856989535883,
+    "smoothing_per_step": 3.0001090836321773,
+    "asymptotic_per_step": 3.3470973600753444,
+    "smoothing_norm": 675.4965232623754,
+    "smoothing_norm_per_step": 5.098069826078187
+   },
+   {
+    "smoothing": 86.63354654655572,
+    "asymptotic": 150.42004565473644,
+    "smoothing_per_step": 3.0508546928253053,
+    "asymptotic_per_step": 3.502082954133516,
+    "smoothing_norm": 438.03609098023867,
+    "smoothing_norm_per_step": 4.5748564748596765
+   },
+   {
+    "smoothing": 11.658577814228714,
+    "asymptotic": 33.36279870259783,
+    "smoothing_per_step": 1.8478273629468924,
+    "asymptotic_per_step": 2.4033422361493226,
+    "smoothing_norm": 45.99501408138946,
+    "smoothing_norm_per_step": 2.6042201148075113
+   },
+   {
+    "smoothing": 3.725195658563398,
+    "asymptotic": 6.626310308835175,
+    "smoothing_per_step": 1.3892719654419332,
+    "asymptotic_per_step": 1.6044195397562468,
+    "smoothing_norm": 10.21237373241877,
+    "smoothing_norm_per_step": 1.7876466318427853
+   }
+  ]
+ }
+}

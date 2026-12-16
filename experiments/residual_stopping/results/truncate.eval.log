@@ -1,0 +1,54 @@
+[truncate] uniform k=1: {'k': 1, 'acc': 45.489999651908875, 'macs_m': 48.66112, 'cost': 0.39286027994647016, 'mean_steps_per_level': [1.0, 1.0, 1.0, 1.0]}
+[truncate] uniform k=2: {'k': 2, 'acc': 85.72999835014343, 'macs_m': 73.72864, 'cost': 0.5952401866309801, 'mean_steps_per_level': [2.0, 2.0, 2.0, 2.0]}
+[truncate] uniform k=3: {'k': 3, 'acc': 88.33000063896179, 'macs_m': 98.79616, 'cost': 0.7976200933154901, 'mean_steps_per_level': [3.0, 3.0, 3.0, 3.0]}
+[truncate] uniform k=4: {'k': 4, 'acc': 88.05000185966492, 'macs_m': 123.86368, 'cost': 1.0, 'mean_steps_per_level': [4.0, 4.0, 4.0, 4.0]}
+[truncate] tau=0.99: acc 83.40 cost 0.928 steps [3.529900074005127, 4.0, 4.0, 4.0] shuffled 83.25
+[truncate] tau=0.98: acc 84.42 cost 0.944 steps [3.6349000930786133, 4.0, 4.0, 4.0] shuffled 84.02
+[truncate] tau=0.97: acc 85.23 cost 0.957 steps [3.717099905014038, 4.0, 4.0, 4.0] shuffled 85.12
+[truncate] tau=0.95: acc 86.50 cost 0.976 steps [3.840399980545044, 4.0, 4.0, 4.0] shuffled 86.36
+[truncate] tau=0.9: acc 87.90 cost 0.997 steps [3.978100061416626, 4.0, 4.0, 4.0] shuffled 87.81
+[truncate] tau=0.85: acc 88.05 cost 1.000 steps [3.9997000694274902, 4.0, 4.0, 4.0] shuffled 88.05
+[truncate] tau=0.8: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.75: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.7: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.65: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.6: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.55: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.5: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.45: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.4: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.35: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.3: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.25: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.2: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.15: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.1: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.05: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] tau=0.0: acc 88.05 cost 1.000 steps [4.0, 4.0, 4.0, 4.0] shuffled nan
+[truncate] floor m=1 tau=0.99: acc 83.40 cost 0.928 shuffled 83.11
+[truncate] floor m=1 tau=0.97: acc 85.23 cost 0.957 shuffled 85.03
+[truncate] floor m=1 tau=0.95: acc 86.50 cost 0.976 shuffled 86.34
+[truncate] floor m=1 tau=0.9: acc 87.90 cost 0.997 shuffled 87.84
+[truncate] floor m=1 tau=0.85: acc 88.05 cost 1.000 shuffled 88.05
+[truncate] floor m=1 tau=0.8: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=1 tau=0.7: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=1 tau=0.6: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=1 tau=0.5: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=2 tau=0.99: acc 88.03 cost 0.998 shuffled 88.05
+[truncate] floor m=2 tau=0.97: acc 88.02 cost 0.999 shuffled 88.05
+[truncate] floor m=2 tau=0.95: acc 88.04 cost 1.000 shuffled 88.04
+[truncate] floor m=2 tau=0.9: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=2 tau=0.85: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=2 tau=0.8: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=2 tau=0.7: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=2 tau=0.6: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=2 tau=0.5: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.99: acc 88.05 cost 1.000 shuffled 88.05
+[truncate] floor m=3 tau=0.97: acc 88.05 cost 1.000 shuffled 88.05
+[truncate] floor m=3 tau=0.95: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.9: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.85: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.8: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.7: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.6: acc 88.05 cost 1.000 shuffled nan
+[truncate] floor m=3 tau=0.5: acc 88.05 cost 1.000 shuffled nan

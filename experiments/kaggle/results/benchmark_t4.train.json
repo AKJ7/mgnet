@@ -1,0 +1,37 @@
+{
+ "args": {
+  "name": "benchmark",
+  "out": "/kaggle/working/results/benchmark",
+  "data": "/kaggle/working/data",
+  "channels": "64",
+  "steps": "4",
+  "epochs": "1",
+  "batch": "128",
+  "lr": "0.1",
+  "penalty": "0.0",
+  "gamma": "0.8",
+  "truncate": "0.0",
+  "seed": "0",
+  "bf16": "False",
+  "max_batches": "0",
+  "data_on_device": "True"
+ },
+ "device": "cuda",
+ "params": 965834,
+ "history": [
+  {
+   "epoch": 1,
+   "train_acc": 43.74599358974359,
+   "train_ce": 1.5515970703883049,
+   "train_penalty": 0.0,
+   "test_acc": 52.81,
+   "median_final_residual_ratio": [
+    3.2413079738616943,
+    2.580512762069702,
+    1.95058012008667,
+    1.195211410522461
+   ],
+   "epoch_s": 25.61937403678894
+  }
+ ]
+}
