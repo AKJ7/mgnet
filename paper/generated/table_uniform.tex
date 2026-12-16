@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Test accuracy (\%, mean $\pm$ standard deviation over the seeds) when every level runs the same $k$ smoothing steps (uniform truncation), and the smallest cost, as a percentage of full-depth MACs, that stays within 0.5 points of the variant's own full-depth accuracy (interpolated between step counts).}
+\label{tab:uniform}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l cccc c}
+\toprule
+Variant & $k=1$ & $k=2$ & $k=3$ & $k=4$ & Cost (\%) \\
+\midrule
+Baseline & 14.01 $\pm$ 2.60 & 35.16 $\pm$ 10.06 & 74.27 $\pm$ 3.14 & 89.99 $\pm$ 0.10 & 99 \\
+Contraction penalty & 14.16 $\pm$ 5.89 & 39.26 $\pm$ 5.27 & 76.71 $\pm$ 4.46 & 90.25 $\pm$ 0.29 & 99 \\
+Truncation training & 45.14 $\pm$ 6.18 & 84.54 $\pm$ 1.03 & 88.58 $\pm$ 0.27 & 88.42 $\pm$ 0.49 & 76 \\
+Penalty + truncation & 58.78 $\pm$ 4.13 & 85.58 $\pm$ 0.62 & 88.71 $\pm$ 0.11 & 88.82 $\pm$ 0.39 & 77 \\
+\midrule
+Minimal residual & 26.23 $\pm$ 10.27 & 51.62 $\pm$ 6.61 & 75.17 $\pm$ 6.17 & 88.68 $\pm$ 0.15 & 99 \\
+Minimal residual + truncation & 84.33 $\pm$ 0.44 & 88.06 $\pm$ 0.07 & 88.45 $\pm$ 0.05 & 88.58 $\pm$ 0.16 & 63 \\
+\bottomrule
+\end{tabular}
+\end{table}

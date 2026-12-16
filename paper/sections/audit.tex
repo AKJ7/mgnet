@@ -1,0 +1,39 @@
+\section{Auditing MgNet as a solver}
+\label{sec:audit}
+
+Classical multigrid smoothing aims to damp oscillatory \emph{error} components~\cite[\S11.1.1]{hackbusch2016iterative}. Total residual reduction is a distinct numerical diagnostic, not an equivalent smoothing criterion. We measure residual contraction and an all-active linearized spectral proxy for error smoothing, then vary the smoother, operator and cycle using the toolbox of~\cite{hackbusch2016iterative}. \Cref{app:math} states what each diagnostic does and does not establish.
+
+\subsection{Residual contraction}
+For a test input on level $\ell$ we record $\rho^\ell_\nu = \norm{r^{\ell,\nu}} / \norm{r^{\ell,0}}$, the relative residual after the level's $\nu$ smoothing steps, with the norm over all channels and pixels. We report its median over the test set and the share of inputs for which it is below 1. The residual is the one the network computes anyway, before batch normalization.
+
+\subsection{Local Fourier analysis}
+\label{sec:lfa}
+Convolutions are stencils, so local Fourier analysis (LFA) can describe their infinite-grid linear operators~\cite[\S11.3.1]{hackbusch2016iterative}. LFA has been used to compute convolutional singular values~\cite{lfacnn2025} and to place Poly-MgNet polynomial roots on the shared operator's spectrum~\cite{polymgnet2025}. Here we analyse the linearized level update. With $C$ channels, $A$ and $B$ have $C \times C$ symbols $\hat A(\theta)$ and $\hat B(\theta)$, $\theta \in [-\pi, \pi)^2$. In evaluation mode, each batch normalization has a diagonal linear part: $D_1$ for the one applied to the residual, $D_2$ for the one applied to $B$'s output. Replacing ReLUs by the identity gives an all-active affine surrogate; its perturbation (Jacobian) symbol for a step $u \leftarrow u + w\, \sigma(B * \sigma(f - A * u))$ is
+\begin{equation}
+  \hat M(\theta) = I - w\, D_2 \hat B(\theta) D_1 \hat A(\theta).
+  \label{eq:lfa}
+\end{equation}
+For a level with $\nu$ steps we report two factors of the product $\hat M_\nu(\theta) \cdots \hat M_1(\theta)$ over the high frequencies $\Theta_H = \{\theta : \max_j |\theta_j| \ge \pi/2\}$, each raised to the power $1/\nu$: the largest spectral radius, an equivalent per-step \emph{spectral} factor, and the largest singular value, the worst one-pass amplification of a high-frequency mode. Values above 1 identify expanding modes of the surrogate product, not of every step. Because the symbols are not normal, a spectral factor below 1 would not ensure one-pass contraction; the singular-value factor does. Actual activation masks and finite-grid boundaries are excluded (\cref{app:math}). The infinite-grid assumption is reasonable on the two finest grids ($16\times16$ and $8\times8$) but strained on the $4\times4$ and $2\times2$ grids, where a $3\times3$ stencil reaches the boundary from most pixels; we report those levels for completeness and base no claim on them.
+
+\subsection{Smoothers}
+\label{sec:smoothers}
+All smoothers below use MgNet's learned correction $S(r) = \sigma(B * \sigma(r))$ in place of the preconditioned residual $W^{-1} r$ of a classical method, and differ in how they combine corrections across steps.
+\begin{itemize}
+  \item \emph{Jacobi}~\cite[\S3.2.2]{hackbusch2016iterative}: $u \leftarrow u + S(f - A * u)$, MgNet's original smoother.
+  \item \emph{Two-step}~\cite[\S2.2.8, \S8.3.8]{hackbusch2016iterative}: $u^{k+1} = w_k\, (u^k + S(r^k)) + (1 - w_k)\, u^{k-1}$ with a free factor $w_k$ per step, or with $w_k = 2\,\mathrm{sigmoid}(a_k) \in (0, 2)$; this imposed range alone does not ensure stability.
+  \item \emph{Chebyshev semi-iteration}~\cite[\S8.3.4]{hackbusch2016iterative}: the same two-step form with $w_k$ from the Chebyshev recursion (8.31) for a spectral interval $[-\rho, \rho]$, with one learned $\rho$ per level; or for a general interval $[a, b]$, which adds the damping $\vartheta = 2/(2 - a - b)$ of the base step and also learns $a$ and $b$.
+  \item \emph{Fourth-kind Chebyshev}~\cite{lottes2022optimal}: $d^i = \frac{2i-1}{2i+3} d^{i-1} + \frac{8i+4}{2i+3} S(r^i)$, $u^{i+1} = u^i + d^i$, a polynomial smoother designed for multigrid with fixed coefficients.
+  \item \emph{Smoothing-optimal polynomial}~\cite[Theorem~11.63]{hackbusch2016iterative}: $\nu$ damped steps $u \leftarrow u + w_\mu S(r)$ with fixed factors $w_\mu$ that minimize $\norm{A P_\nu(S)}$, the residual after smoothing, rather than the error. The monograph warns against the error-optimal Chebyshev polynomials of its Chapter~8 for this purpose (\S11.8.1).
+  \item \emph{Minimal residual}~\cite[\S9.4]{hackbusch2016iterative}: $d = S(r)$, $q = A * d$, and, per input, $\alpha = \langle r, q\rangle / \langle q, q \rangle$ for $q \ne 0$ ($\alpha = 0$ otherwise), $u \leftarrow u + \alpha d$, $r \leftarrow r - \alpha q$. In exact arithmetic the residual norm cannot grow; strict decrease and convergence need alignment of $d$ with $r$ (\cref{prop:mr}). $A$ is linear, so the updated residual is exact and is passed to the next step, which keeps the cost at one $A$ and one $B$ per step.
+  \item \emph{Red-black Gauss--Seidel}~\cite[\S3.2.3]{hackbusch2016iterative}: each step updates the red, then the black pixels of a chequer-board, the second half-step seeing the first's result. It has Jacobi's parameters and twice its convolutions.
+\end{itemize}
+
+\subsection{Operators and cycles}
+\label{sec:components}
+\begin{itemize}
+  \item \emph{Positive definite operator.} $A u = \varepsilon u + C^\top (C u) + K u - K^\top u$, with learned convolutions $C$, $K$, their adjoints and $\varepsilon > 0$. Thus $\langle u, A u \rangle = \varepsilon \norm{u}^2 + \norm{C u}^2$ and $A + A^\top \succ 0$. Classical minimal residual convergence for direction $r$~\cite[Theorem~9.28]{hackbusch2016iterative} does not extend automatically to learned directions (\cref{app:math}). It costs four convolutions per application.
+  \item \emph{Coarse solve.} On the $2 \times 2$ coarsest grid (256 unknowns for 64 channels), the system $A_0 u = f$ is assembled densely~\cite[(11.33a)]{hackbusch2016iterative}. The positive definite case uses a direct solve; the unconstrained convolution uses a regularized least-squares solve.
+  \item \emph{Cycles.} MgNet runs only the downward half of a cycle. We add V- and W-cycles (\cite[(11.33)]{hackbusch2016iterative} with $\gamma = 1, 2$), an F-cycle and nested iteration (full multigrid,~\cite[\S11.5]{hackbusch2016iterative}). MgNet's transfer $f^{\ell+1} = R (f - A u) + A^{\ell+1} \Pi u$ is the coarse right-hand side of the nonlinear two-grid method~\cite[\S11.9.5.3]{hackbusch2016iterative} with $\tilde x = \Pi u$, so the coarse-grid correction is $u \leftarrow u + P (u^{\ell+1} - \Pi u) / s$ with a learned transposed convolution $P$ and $s = 1$, followed by post-smoothing.
+  \item \emph{Cycle options.} An optimally damped correction $u \leftarrow u + \lambda P e$ with $\lambda$ minimizing the new residual per input~\cite[\S11.8.2]{hackbusch2016iterative}; the prolongation tied to the restriction, $P = R^\top$, and post-smoothing with the pre-smoothers in reverse order, as in a symmetric multigrid method~\cite[\S11.7]{hackbusch2016iterative}; and a learned scaling $s$ of the nonlinear coarse-grid correction~\cite[\S11.9.5.3]{hackbusch2016iterative}.
+\end{itemize}
+Every component is implemented in the \texttt{mgnet} package~\cite{mgnetcode} and off by default; each comes with unit tests of the property it is meant to have (for example, that the Chebyshev recursion reproduces $T_m$, that the smoothing-optimal factors attain the bound of Theorem~11.63, and that the minimal residual step never increases the residual).

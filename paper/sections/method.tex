@@ -1,0 +1,36 @@
+\section{Adaptive smoothing depth}
+\label{sec:method}
+
+Residual-based stopping is an optional adaptive strategy, not a requirement of multigrid. If the learned residual is informative, MgNet could use it to choose the depth per input and per level. This section defines the rule, two training aids, and a control that tests whether the residual chooses well. It applies to the Jacobi-type smoother of the original MgNet and to the minimal residual smoother, whose step has the same convolutions and whose residual is updated by its recurrence; a stopped input gets the step length $\alpha = 0$.
+
+\subsection{Residual-guided stopping}
+For an input on level $\ell$, write the relative residual after $k$ steps as
+\begin{equation}
+  \rho^{\ell}_{k} = \frac{\norm{r^{\ell,k}}}{\norm{r^{\ell,0}}}, \qquad r^{\ell,k} = f^{\ell} - A^{\ell} * u^{\ell,k},
+\end{equation}
+with the norm taken over all channels and pixels of that input. For a nonzero initial residual, the input stops at the first $k$ with $\rho^\ell_k \le \tau$, or after $\nu_\ell$ steps. A larger threshold cannot increase the stopping depth on a fixed trajectory; $\tau = 0$ is the full-depth setting by convention, and a zero initial residual needs an explicit convention.
+
+The rule acts separately on each level and input. The residual is already needed by the next step or the restriction, so the criterion adds one norm reduction and no convolution. With stored batch-normalization statistics, stopping one input does not affect the others.
+
+\subsection{Contraction penalty}
+Nothing in standard training asks a step to shrink the residual: batch normalization and a ReLU sit inside each step, and the network is free to let $\norm{r}$ grow. A stopping rule on an uncontrolled quantity would be arbitrary, so training adds a hinge penalty on steps that contract by less than a factor $\gamma$:
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{CE}} + \lambda \cdot \frac{1}{|\mathcal{K}|} \sum_{(\ell,k) \in \mathcal{K}}
+  \mathbb{E}_{x} \max\!\left(0,\ \frac{\norm{r^{\ell,k+1}}}{\norm{r^{\ell,k}}} - \gamma\right),
+  \label{eq:penalty}
+\end{equation}
+where $\mathcal{K}$ indexes the executed steps. The ratio is invariant to a common scalar rescaling, so the network cannot meet it by shrinking $f$ or $u$, but not to arbitrary channel transformations (\cref{app:math}). It encourages residual contraction, not high-frequency error smoothing.
+
+\subsection{Truncation training}
+A network trained only at full depth expects every level to finish all its steps. With probability $p$ per batch and level, training instead runs a random number of steps between $1$ and $\nu_\ell$ on that level. This is stochastic depth~\cite{huang2016stochastic} restricted to the tail of each level's iteration, the part that stopping removes.
+
+\subsection{Stopping above a floor}
+\label{sec:floor}
+A single threshold applies to every level, but the levels differ in cost and in how fast their residuals fall, so a global $\tau$ can spend steps on the wrong levels. The floor variant runs $m$ steps on every level for every input and applies the rule only to steps $m+1, \dots, \nu_\ell$. Because $\rho^\ell_0 = 1 > \tau$, the plain rule always runs the first step, so it is the floor variant with $m = 1$; with $m = \nu_\ell$ the floor variant is the fixed-depth network. It asks a narrower question than the plain rule: once the network has the depth that uniform truncation would give it, can the residual tell which inputs need one more step?
+
+\subsection{Testing whether the residual chooses well}
+\label{sec:control}
+A stopping rule trades accuracy for compute in two ways at once: it runs fewer steps on average, and it decides \emph{which} inputs get fewer steps. Comparing it with uniform truncation mixes the two, because the adaptive rule also redistributes steps across levels. To isolate the second effect, every operating point of the rule is paired with a \emph{shuffled control}: each input's vector of per-level step counts, as the rule produced it, is handed to another input by a random permutation of the test set and enforced as a hard limit. Permuting whole vectors preserves the joint distribution of step counts across levels, hence every per-level distribution and the average modeled cost; only the assignment of schedules to inputs is random. A gain over this control is evidence of useful assignment under the tested policy; a null gain does not prove that the residual carries no information. Each control is averaged over several permutations.
+
+\subsection{Cost model}
+A level that runs $k$ steps computes $A^\ell * u$ $k+1$ times ($r^{\ell,0}$ to $r^{\ell,k}$, the last reused by the restriction) and the step convolution $B^{\ell,i}$ $k$ times. This holds for the fixed-depth network and the adaptive one alike. Cost is reported as multiply-accumulate operations (MACs) per input, relative to the full-depth network. The experiments mask finished inputs rather than removing them from the batch, so measured wall-clock time does not shrink; \cref{sec:limitations} returns to this.

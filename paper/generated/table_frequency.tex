@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Frequency-resolved audit on the two finest levels (first 2000 test images, full depth; means over the runs). $\rho_H$, $\rho_L$: median ratio of the high- and low-frequency parts of the residual after and before the level\textquotesingle s steps; a smoother has $\rho_H < \rho_L$. HF: median high-frequency energy fraction of the features $u$ after the first and the last step (3/4 for white noise). Falls: percentage of inputs whose fraction falls over the steps. The error $u^* - u$ is not shown: no step changes its norm by more than \freqErrDevMax\,\% (\cref{sec:results-frequency}).}
+\label{tab:frequency}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l cccc cccc}
+\toprule
+ & \multicolumn{4}{c}{$\ell = 1$ ($16\times16$)} & \multicolumn{4}{c}{$\ell = 2$ ($8\times8$)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Network & $\rho_H$ & $\rho_L$ & HF & Falls & $\rho_H$ & $\rho_L$ & HF & Falls \\
+\midrule
+Baseline & 2.03 & 1.47 & 0.21$\to$0.18 & 71 & 1.36 & 1.95 & 0.47$\to$0.24 & 100 \\
+Contraction penalty & 1.54 & 0.75 & 0.20$\to$0.19 & 65 & 1.07 & 0.97 & 0.44$\to$0.23 & 100 \\
+Truncation training & 1.92 & 1.43 & 0.20$\to$0.18 & 83 & 1.51 & 2.21 & 0.51$\to$0.26 & 100 \\
+Penalty + truncation & 1.41 & 0.74 & 0.20$\to$0.18 & 81 & 1.13 & 1.04 & 0.48$\to$0.26 & 100 \\
+Baseline, 200 epochs & 1.73 & 0.95 & 0.18$\to$0.23 & 6 & 1.16 & 1.47 & 0.46$\to$0.38 & 99 \\
+\midrule
+Minimal residual & 1.02 & 0.78 & 0.15$\to$0.21 & 31 & 1.21 & 0.66 & 0.35$\to$0.49 & 0 \\
+Minimal residual + truncation & 1.02 & 0.76 & 0.21$\to$0.19 & 99 & 1.16 & 0.65 & 0.39$\to$0.56 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,80 @@
+\section{Mathematical qualifications and guarantees}
+\label{app:math}
+
+This appendix states the assumptions underlying the diagnostics of \cref{sec:audit,sec:results}. The statements are elementary consequences of linear algebra and minimal residual theory; they do not depend on the experiments.
+
+\subsection{Minimal residual with learned correction directions}
+\label{app:mr}
+On a fixed grid, identify the convolution with a real matrix $A$, and let $r_k = f - A u_k$, $d_k = S_k(r_k)$ and $q_k = A d_k$. The update is $u_{k+1} = u_k + \alpha_k d_k$, with $\alpha_k = \langle r_k, q_k \rangle / \norm{q_k}^2$ if $q_k \ne 0$ and $\alpha_k = 0$ otherwise. We assume exact arithmetic and that $A$ and $f$ are fixed during these steps.
+
+\begin{proposition}[Residual identity and conditional rate]
+\label{prop:mr}
+Every update satisfies $\norm{r_{k+1}} \le \norm{r_k}$. If $r_k, q_k \ne 0$, define
+\[
+  \eta_k = \frac{|\langle r_k, q_k \rangle|}{\norm{r_k} \norm{q_k}} \in [0, 1].
+\]
+Then $\norm{r_{k+1}}^2 = (1 - \eta_k^2) \norm{r_k}^2$. If every nonterminal step has $q_k \ne 0$ and $\eta_k \ge c > 0$, then
+\begin{equation}
+  \norm{r_k} \le (1 - c^2)^{k/2} \norm{r_0}.
+  \label{eq:mr-rate}
+\end{equation}
+If $A$ is invertible, this also implies convergence to $u^* = A^{-1} f$.
+\end{proposition}
+
+\begin{proof}
+Linearity gives $r_{k+1} = r_k - \alpha_k q_k$. For $q_k \ne 0$, minimizing the quadratic in the real scalar $\alpha$ gives
+\[
+  \min_{\alpha \in \mathbb{R}} \norm{r_k - \alpha q_k}^2 = \norm{r_k}^2 - \frac{\langle r_k, q_k \rangle^2}{\norm{q_k}^2},
+\]
+which is no larger than the value at $\alpha = 0$. If $q_k = 0$, the residual is unchanged. Substituting $\eta_k$ and iterating proves \cref{eq:mr-rate}; when $A$ is invertible, $\norm{u_k - u^*} \le \norm{A^{-1}} \norm{r_k}$.
+\end{proof}
+
+\paragraph{Positive definiteness.} Suppose $\langle v, A v \rangle \ge \varepsilon \norm{v}^2$ with $\varepsilon > 0$. For classical minimal residual with $d_k = r_k$, $\eta_k \ge \varepsilon / \norm{A}$, which gives a fixed-rate bound by \cref{prop:mr} (cf.~\cite[Theorem~9.28]{hackbusch2016iterative}). For a learned $d_k = S_k(r_k)$, positivity alone gives no such alignment. For instance, $A = I$, $r_k = (1, 0)^\top$ and $d_k = (0, 1)^\top$ give $\alpha_k = 0$ although $A$ is symmetric positive definite. The observed contraction of all test inputs in \cref{tab:smoothers,tab:book} is empirical; the unconditional guarantee is non-increase, not strict contraction or convergence.
+
+\paragraph{Nonnegative updates.}
+\label{app:obstruction}
+\Cref{prop:obstruction} covers the original Jacobi-type MgNet, whose outer ReLU makes $S_k(r) \ge 0$ componentwise.
+\begin{proof}[Proof of \cref{prop:obstruction}]
+For $r = -A^{-\top} \mathbf{1}$ and any $d \ge 0$, $\langle r, A d \rangle = \langle A^\top r, d \rangle = -\mathbf{1}^\top d \le 0$, so
+\[
+  \norm{r - A d}^2 = \norm{r}^2 - 2 \langle r, A d \rangle + \norm{A d}^2 \ge \norm{r}^2. \qedhere
+\]
+\end{proof}
+Strict contraction of all nonzero residuals is therefore impossible for this update class. This does not preclude contraction on the residuals of the learned data distribution. The signed minimal residual step length removes the nonnegativity restriction, but may still stagnate.
+
+\subsection{What the Fourier and residual diagnostics establish}
+\label{app:lfa}
+In evaluation mode, write each batch normalization as $z \mapsto D z + b$. On differentiable activation regions, let $G_{1,k}(u)$ and $G_{2,k}(u)$ be the diagonal ReLU masks after the first and second normalization of step $k$. The finite-grid Jacobian of the step $T_k(u) = u + w_k \sigma_2(B_k \sigma_1(f - A u))$ is
+\begin{equation}
+  J_k(u) = I - w_k\, G_{2,k}(u) D_{2,k} B_k\, G_{1,k}(u) D_{1,k} A.
+  \label{eq:jacobian}
+\end{equation}
+The masks can vary spatially and between inputs, so the actual Jacobian need not be a convolution. Setting both masks to the identity and ignoring finite-grid boundaries gives the symbol in \cref{eq:lfa}. For a level with $\nu$ steps, let $\hat M(\theta) = \hat M_\nu(\theta) \cdots \hat M_1(\theta)$. The reported factors are
+\[
+  \mu = \max_{\theta \in \Theta_H} \rho\big(\hat M(\theta)\big)^{1/\nu}, \qquad
+  \bar\mu = \max_{\theta \in \Theta_H} \big\lVert \hat M(\theta) \big\rVert_2^{1/\nu}, \qquad
+  \Theta_H = \{\theta : \max_j |\theta_j| \ge \pi/2\},
+\]
+with $\mu \le \bar\mu$. When $\mu > 1$, the surrogate product has an expanding eigenmode at a high frequency. This need not hold for every step: scalar factors $1/2$ and $4$ have product $2$. Conversely, $\rho(M) < 1$ does not imply $\norm{M} < 1$ for nonnormal matrices. For example,
+\[
+  M = \begin{pmatrix} 1/2 & 2 \\ 0 & 1/2 \end{pmatrix}, \qquad \rho(M) = 1/2, \qquad \big\lVert M (0, 1)^\top \big\rVert_2 > 1.
+\]
+The singular-value factor $\bar\mu$ measures the worst one-pass amplification of a high-frequency Fourier mode. On the infinite grid a stride-1 convolution does not couple frequencies, so $\bar\mu^\nu$ equals the norm of the surrogate product restricted to high frequencies. For an actual finite-grid trajectory, the corresponding quantity is $\norm{P_H J_\nu \cdots J_1 P_H}$, with $P_H$ a high-frequency projection; $\norm{J_\nu \cdots J_1 P_H}$ also includes transfer into low frequencies. Neither finite-grid quantity is reported here.
+
+\paragraph{Residual, error and features.} If $A$ is invertible, define $e_k = u^* - u_k$; then $r_k = A e_k$ and
+\[
+  \frac{\norm{r_k}}{\norm{A}} \le \norm{e_k} \le \norm{A^{-1}} \norm{r_k}.
+\]
+A decreasing residual norm need not imply a decreasing error norm, especially for ill-conditioned or nonnormal learned operators. Nor does it imply contraction of $P_H e_k$ or $P_H u_k$. These are distinct questions; \cref{sec:results-frequency} answers each of them with the measurement of \cref{app:frequency}.
+
+\subsection{Representation dependence and adaptive controls}
+\label{app:controls}
+For nonzero initial or preceding residuals the relative residual is well defined; zero denominators need a specified numerical convention. The relative residual is invariant under a common nonzero scalar rescaling. It is not invariant under equivalent left transformations of the linear system: for invertible $Q$, the transformed system $(QA) u = Q f$ has the same solution set, but the ratio becomes $\norm{Q r_{k+1}} / \norm{Q r_k}$. For example, $r_k = (1, 0)^\top$, $r_{k+1} = (0, 1/2)^\top$ and $Q = \mathrm{diag}(1, 4)$ turn a ratio of $1/2$ into $2$. The penalty in \cref{eq:penalty} therefore concerns the learned residual representation, not an invariant measure of numerical progress. Its usefulness for classification is an empirical question.
+
+The shuffled control of \cref{sec:control} permutes complete per-input depth vectors, so it preserves the joint distribution of step counts across levels and the average modeled cost. A small observed gain over it does not establish that the residual carries no predictive information. With only three runs across different backends and correlated threshold operating points, descriptive variation cannot replace a paired inference procedure. A validation-selected frontier of static per-level schedules, and a direct comparison of residual scores with marginal classification benefit, would further separate allocation across levels from allocation across inputs.
+
+\subsection{The frequency-resolved audit}
+\label{app:frequency}
+The audit runs the trained network in evaluation mode at full depth and records, for every level $\ell$ and input, the data $f$, the iterates $u^0, \dots, u^\nu$ and the residuals $r^0, \dots, r^\nu$ (for the minimal residual smoother, the recurrence residual). The level's operator $A$ is a $3 \times 3$ convolution with zero padding on the $H \times W$ grid of $C$ channels; it is assembled column by column as a dense $CHW \times CHW$ matrix and LU-factorized once. The finest level has $64 \cdot 16 \cdot 16 = 16384$ unknowns; every factorization is in double precision, and the relative residual $\norm{A u^* - f} / \norm{f}$ of every reference solution is reported (at most \freqSolveMax). The condition number $\sigma_{\max}/\sigma_{\min}$ is estimated by power iteration on $A^\top A$ and by inverse power iteration with the factorization; on small test operators the estimate agrees with the exact value to within $0.1\,\%$. The reference solution $u^* = A^{-1} f$ gives the error $e^k = u^* - u^k$.
+
+For $x \in \{u, r, e\}$, the discrete Fourier transform of each channel on the $H \times W$ grid splits $x$ into $P_H x$, the modes with $\max_j |\theta_j| \ge \pi/2$, and $P_L x$; by Parseval's identity $\norm{x}^2 = \norm{P_H x}^2 + \norm{P_L x}^2$. White noise has three quarters of its energy in $P_H$. The periodic transform treats the zero-padded boundary as periodic; on the $16\times16$ and $8\times8$ grids this affects only the outermost pixels, while on the $4\times4$ and $2\times2$ grids the split is too coarse to be informative, so \cref{tab:frequency} omits them. All statistics are medians over 2000 test images. The audit is \texttt{experiments/residual\_stopping/frequency\_audit.py}.

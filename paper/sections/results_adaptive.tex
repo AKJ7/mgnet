@@ -1,0 +1,45 @@
+\section{Results: adaptive smoothing depth}
+\label{sec:results-adaptive-depth}
+
+\input{figure_tradeoff.tex}
+
+The networks of \cref{sec:setup} test whether the number of smoothing steps can adapt: four Jacobi variants (\cref{sec:results-uniform,sec:results-adaptive,sec:results-floor}) and two minimal residual variants (\cref{sec:results-mr}). Their residual statistics are part of \cref{tab:residual}.
+
+\subsection{Truncation training makes the depth of each level adaptive at deployment}
+\label{sec:results-uniform}
+
+\Cref{tab:uniform} and \cref{fig:tradeoff} show uniform truncation. The baseline drops from \accUniformBaselineD\,\% at full depth to \accUniformBaselineC\,\% with three steps and \accUniformBaselineB\,\% with two (\accUniformLoBaselineB--\accUniformHiBaselineB\,\% across runs); the penalty alone does not prevent this (\accUniformPenaltyB\,\% with two steps). Random truncation training yields \accUniformTruncateB\,\% with two steps, and the combination with the penalty \accUniformBothB\,\%, at about \costKB\,\% of full-depth modeled MACs. With three steps both variants approximately match their own full-depth accuracy. Within \accTolerance{} points of their own full-depth accuracy, their interpolated costs are \costUniTruncate\,\% and \costUniBoth\,\%, against \costUniBaseline\,\% for the baseline.
+
+Full-depth mean accuracies are \accFullTruncate\,\% and \accFullBoth\,\% against \accFullBaseline\,\%. One trained model can thus serve several static depth budgets. Unlike masked per-input stopping, static truncation actually omits the corresponding steps; the resulting latency reduction was not measured.
+
+\input{generated/table_uniform.tex}
+
+\subsection{With the Jacobi smoother, the residual rarely chooses which inputs need more steps}
+\label{sec:results-adaptive}
+
+\Cref{tab:adaptive} reports accuracy differences against shuffled controls and uniform truncation at matched average modeled cost (means and sample standard deviations over \nSeeds{} runs). The baseline stops only for $\tau$ near 1 and differs from its control by \gainShufMeanBaseline{} $\pm$ \gainShufMeanSDBaseline{} points. With the contraction penalty alone the difference is consistently negative (\gainShufMeanPenalty{} $\pm$ \gainShufMeanSDPenalty).
+
+Truncation training alone and with the penalty gives \gainShufMeanTruncate{} $\pm$ \gainShufMeanSDTruncate{} and \gainShufMeanBoth{} $\pm$ \gainShufMeanSDBoth{} points. These are small compared with the typical permutation range (about \fRangeBothA{} points) and the between-run variability; seed 0 of the combined variant gave a larger gain that the other runs did not reproduce. All variants' mean differences from uniform truncation are negative (e.g.\ \gainUniMeanBoth{} points for the combined model). A single threshold can allocate steps unequally across levels. In the combined network of seed 0, for example, the residual of the two coarsest levels falls fastest, stopping them after little more than one step. These levels are inexpensive, so the allocation saves little compute while losing accuracy. The matched shuffled control lies further below uniform truncation, which points to level allocation, not the choice of inputs, as the main cause.
+
+\input{generated/table_adaptive.tex}
+
+\subsection{Residual-guided stopping above a minimum depth}
+\label{sec:results-floor}
+
+The floor restricts but does not eliminate unequal allocation across levels: every input runs $m$ steps on each level before adaptive stopping (\cref{tab:floor}). For the combined model, a floor of one reproduces the plain rule (\fShufMeanBothA{} $\pm$ \fShufMeanSDBothA{} points over the control; thresholds and permutations differ from \cref{tab:adaptive}). For floors of two and three, the gains are near zero (\fShufMeanBothB{} $\pm$ \fShufMeanSDBothB{} and \fShufMeanBothC{} $\pm$ \fShufMeanSDBothC), with mean differences from uniform truncation of \fUniMeanBothB{} and \fUniMeanBothC{} points: no evidence of useful input selection under these policies.
+
+With the penalty alone and a floor of three, the adaptive policy exceeds uniform truncation by \fUniMeanPenaltyC{} points on average and up to \fUniMaxPenaltyC; its gain over the matched shuffled control is only \fShufMeanPenaltyC{} $\pm$ \fShufMeanSDPenaltyC. Most of the gain is thus attributable to the level distribution of steps rather than their input assignment. Whether an optimized static per-level schedule matches or improves on it remains to be tested.
+
+\input{generated/table_floor.tex}
+
+\subsection{Minimal residual: an informative residual, made unnecessary by truncation training}
+\label{sec:results-mr}
+
+The Jacobi experiments leave one question open: does the residual fail to select inputs because it is uncontrolled, or because the information is not there? The minimal residual smoother guarantees that the residual never grows (\cref{prop:mr}) at the cost of the Jacobi step (one $A$ and one $B$ per step, \cref{sec:smoothers}), so we train it for \epochsBaseline{} epochs, with and without truncation training ($p = 0.5$), in \nSeedsMR{} runs, and evaluate it exactly as the Jacobi variants (\cref{tab:uniform,tab:adaptive,tab:floor}, lower blocks). Its residual contracts for every test input on every level in both variants (\cref{tab:residual}), mostly in the first step: on the finest level the median step ratios are \stepRatioLMRTruncate{} with truncation training.
+
+\paragraph{Without truncation training, the residual selects inputs.} Residual-guided stopping beats its shuffled control by \gainShufMeanMR{} $\pm$ \gainShufMeanSDMR{} points on average, in every run (per-run means from \gainShufLoMR{} to \gainShufHiMR) and by up to \gainShufMaxMR{} at single operating points; above a floor of two steps it still gains \fShufMeanMRB{} $\pm$ \fShufMeanSDMRB{} points (range of the permutations \fRangeMRB). With a guaranteed residual the rule thus picks out inputs that need more steps, which no Jacobi variant did reproducibly. The network itself, however, is not deployable at reduced depth: uniform truncation gives \accUniformMRA\,\% with one step and \accUniformMRB\,\% with two, and the stopping rule's advantage over uniform truncation (\fUniMeanMRB{} points on average with a floor of two) comes from that steep curve.
+
+\paragraph{With truncation training, there is little left to select.} The minimal residual network trained with random truncation reaches \accUniformMRTruncateA\,\% with one step per level and \accUniformMRTruncateB\,\% with two, against \accFullMRTruncate\,\% at full depth, and stays within \accTolerance{} points of it at \costUniMRTruncate\,\% of the MACs; Jacobi with truncation training needs \costUniTruncate\,\%. Residual-guided stopping then gains only \gainShufMeanMRTruncate{} $\pm$ \gainShufMeanSDMRTruncate{} points over its shuffled control and \gainUniMeanMRTruncate{} over uniform truncation. The combination answers the open question in two parts: a residual that is guaranteed not to grow carries information about which inputs need more smoothing, but training the network to tolerate truncation makes the extra steps nearly worthless for every input, so that a static depth already captures almost all of the possible saving.
+
+\subsection{Summary}
+These experiments separate three questions. Random truncation training enables reduced-depth deployment, and with the minimal residual smoother it becomes nearly lossless. A contraction penalty reduces measured residuals on most levels without a large observed accuracy loss, and minimal residual guarantees non-increase. Residual-guided stopping selects inputs reproducibly only with the minimal residual smoother and without truncation training; with the Jacobi smoother, or after truncation training, it gains little over shuffled assignment, and its occasional gains over uniform truncation do not establish an advantage over optimized static schedules.

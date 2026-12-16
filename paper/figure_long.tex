@@ -1,0 +1,27 @@
+% Residual ratio and accuracy over 200 epochs of the baseline (data from make_results.py).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.8cm},
+  width=0.47\textwidth, height=0.36\textwidth,
+  xmin=0, xmax=205, xlabel={Epoch},
+  grid=major, grid style={gray!15}, axis line style={gray!60},
+  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\small},
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1},
+]
+\nextgroupplot[title={Median relative residual $\rho^\ell_\nu$}, ymin=0.8,
+  legend style={at={(0.98,0.98)}, anchor=north east}]
+\addplot[gray!70, line width=0.5pt, forget plot, domain=0:205] {1};
+\addplot[series1, line width=1.2pt] table[x=epoch, y=l1, col sep=comma] {generated/long_ratio.csv};
+\addplot[series2, line width=1.2pt, densely dashed] table[x=epoch, y=l2, col sep=comma] {generated/long_ratio.csv};
+\addplot[series3, line width=1.2pt, dashdotted] table[x=epoch, y=l3, col sep=comma] {generated/long_ratio.csv};
+\addplot[series4, line width=1.2pt, densely dotted] table[x=epoch, y=l4, col sep=comma] {generated/long_ratio.csv};
+\legend{Level 1 ($16{\times}16$), Level 2 ($8{\times}8$), Level 3 ($4{\times}4$), Level 4 ($2{\times}2$)}
+\nextgroupplot[title={Test accuracy (\%)}, ymin=40, ymax=100]
+\addplot[neutral, line width=1.2pt] table[x=epoch, y=acc, col sep=comma] {generated/long_ratio.csv};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The baseline MgNet trained for \longEpochs{} epochs. Left: median relative residual after each level's smoothing on the test set, after every epoch; values above the grey line at 1 mean smoothing increased the residual. Right: test accuracy.}
+\label{fig:long}
+\end{figure}

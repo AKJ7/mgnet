@@ -110,12 +110,17 @@ def smoothing_analysis(steps: List[nn.Module], n: int = 32) -> Dict[str, float]:
     The analysis runs on the smoothers' device (including the eigenvalues).
     :return: 'smoothing' (max spectral radius over high frequencies, all steps), 'asymptotic' (over all
         frequencies), and the same per step averaged geometrically ('smoothing_per_step',
-        'asymptotic_per_step')
+        'asymptotic_per_step'); 'smoothing_norm', the largest singular value of the product over the
+        high frequencies (the worst one-pass amplification of a high-frequency mode, at least
+        'smoothing'), and 'smoothing_norm_per_step', its geometric mean per step
     """
     thetas = _grid(n, device=steps[0].B.weight.device)
     high = thetas.abs().max(dim=1).values >= math.pi / 2
-    radius = torch.linalg.eigvals(amplification(steps, thetas)).abs().max(dim=1).values
+    product = amplification(steps, thetas)
+    radius = torch.linalg.eigvals(product).abs().max(dim=1).values
+    norm = torch.linalg.matrix_norm(product, ord=2)
     smoothing = float(radius[high].max())
+    smoothing_norm = float(norm[high].max())
     asymptotic = float(radius.max())
     k = len(steps)
     return {
@@ -123,6 +128,8 @@ def smoothing_analysis(steps: List[nn.Module], n: int = 32) -> Dict[str, float]:
         'asymptotic': asymptotic,
         'smoothing_per_step': smoothing ** (1 / k),
         'asymptotic_per_step': asymptotic ** (1 / k),
+        'smoothing_norm': smoothing_norm,
+        'smoothing_norm_per_step': smoothing_norm ** (1 / k),
     }
 
 

@@ -1,0 +1,38 @@
+% Linearized high-frequency factors per equivalent step of the four trained networks (data from make_results.py):
+% spectral radius (left) and largest singular value (right) of the all-active level product.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.6cm},
+  width=0.47\textwidth, height=0.38\textwidth,
+  xmin=0.5, xmax=4.5, ymin=0.8, ymax=4.7,
+  xtick={1,2,3,4}, xticklabels={$16{\times}16$, $8{\times}8$, $4{\times}4$, $2{\times}2$},
+  xlabel={Grid level},
+  grid=major, grid style={gray!15}, axis line style={gray!60},
+  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
+]
+\nextgroupplot[title={Spectral radius, per step}, ylabel={Factor per equivalent step}, legend to name=lfalegend]
+\fill[gray!10] (axis cs:2.5,0.8) rectangle (axis cs:4.5,4.7);
+\node[font=\scriptsize, text=neutral, anchor=north] at (axis cs:3.5,4.6) {coarse grids};
+\addplot[neutral, densely dotted, line width=0.8pt, forget plot, domain=0.5:4.5] {1};
+\addplot[series1, line width=1.2pt, mark=*, mark size=1.8pt] table[x=level, y=baseline, col sep=comma] {generated/lfa.csv};
+\addplot[series2, line width=1.2pt, mark=square*, mark size=1.7pt] table[x=level, y=penalty, col sep=comma] {generated/lfa.csv};
+\addplot[series3, line width=1.2pt, mark=triangle*, mark size=2.2pt] table[x=level, y=truncate, col sep=comma] {generated/lfa.csv};
+\addplot[series4, line width=1.2pt, mark=diamond*, mark size=2.2pt] table[x=level, y=both, col sep=comma] {generated/lfa.csv};
+\legend{Baseline, Contraction penalty, Truncation training, Penalty + truncation}
+\nextgroupplot[title={Largest singular value, per step}]
+\fill[gray!10] (axis cs:2.5,0.8) rectangle (axis cs:4.5,4.7);
+\node[font=\scriptsize, text=neutral, anchor=north] at (axis cs:3.5,4.6) {coarse grids};
+\addplot[neutral, densely dotted, line width=0.8pt, forget plot, domain=0.5:4.5] {1};
+\addplot[series1, line width=1.2pt, mark=*, mark size=1.8pt] table[x=level, y=baseline_norm, col sep=comma] {generated/lfa.csv};
+\addplot[series2, line width=1.2pt, mark=square*, mark size=1.7pt] table[x=level, y=penalty_norm, col sep=comma] {generated/lfa.csv};
+\addplot[series3, line width=1.2pt, mark=triangle*, mark size=2.2pt] table[x=level, y=truncate_norm, col sep=comma] {generated/lfa.csv};
+\addplot[series4, line width=1.2pt, mark=diamond*, mark size=2.2pt] table[x=level, y=both_norm, col sep=comma] {generated/lfa.csv};
+\end{groupplot}
+\node[anchor=north] at ($(group c1r1.south)!0.5!(group c2r1.south) + (0,-0.9cm)$) {\pgfplotslegendfromname{lfalegend}};
+\end{tikzpicture}
+\caption{Local Fourier analysis of the trained Jacobi variants (\cref{sec:lfa}, seed 0): over the high frequencies, the largest spectral radius (left) and the largest singular value (right) of the all-active linearized level product, each raised to the power one over the step count. All factors exceed 1 (dotted); this does not imply growth by every step or in the nonlinear network, and the penalized network contracts its measured residual on most levels nonetheless (\cref{tab:residual}). On the shaded coarse grids the infinite-grid assumption of the analysis is strained.}
+\label{fig:lfa}
+\end{figure}

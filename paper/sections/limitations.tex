@@ -1,0 +1,14 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Training length and replication.} Smoother and component comparisons use five epochs and one run per configuration. Adaptive-depth networks use \epochsBaseline{} epochs and \nSeeds{} runs on two backends (\cref{sec:setup}), so seed and hardware effects cannot be separated. Differences near a point establish neither equivalence nor superiority, and the variability of residual statistics and learned factors in the single-run component group is not known. A 2.75M-weight MgNet with ResNet-18 widths reaches 96.0\,\% CIFAR-10 accuracy after 400 epochs, averaged over three seeds~\cite[Table~4.3]{vanbetteray2026thesis}, against at most \accFullPenalty\,\% for our 966k-weight network after \epochsBaseline{} epochs. Our \longEpochs-epoch baseline reaches \longAcc\,\% and shows median residual growth on every level; whether wider networks or other implementations behave similarly is open.
+
+\paragraph{One data set, one width.} Everything is measured on CIFAR-10 with 64 channels. Whether wider networks or harder data change the residual behaviour is open.
+
+\paragraph{The linearization and the frequency audit.} LFA uses an infinite grid, stored normalization scales and all-active ReLUs; it does not represent the actual input-dependent Jacobians on the finite grids, and on the $4\times4$ and $2\times2$ grids the infinite-grid assumption is strained. The frequency-resolved audit measures the actual trajectories instead, but with a periodic Fourier split on zero-padded grids, on 2000 test images, and only on the two finest levels; the finite-grid Jacobian products of \cref{app:lfa} are not computed. Its error measurements rest on reference solutions of operators with condition numbers up to \freqCondMax.
+
+\paragraph{Cost, not time.} Compute is counted in convolutions and multiply-accumulates. Per-input stopping masks finished inputs instead of removing them, so it does not run faster; the extra hooks of the contraction penalty slow training in our implementation more than its arithmetic requires.
+
+\paragraph{Baselines.} We compare with uniform truncation and shuffled controls, not with optimized static schedules or learned halting~\cite{graves2016act,teerapittayanon2016branchynet,huang2018msdnet}. No validation split is used.
+
+\paragraph{Untested combinations.} The minimal residual networks were trained without the contraction penalty, which their update makes redundant, and only on one backend. Separate normalization in shared cycle modules was not tested. W- and F-cycle implementations are described, but their experiments are not reported.

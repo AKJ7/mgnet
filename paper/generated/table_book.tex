@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering\small
+\caption{Methods from Hackbusch~\cite{hackbusch2016iterative} on CIFAR-10 (5 epochs, batch 512, one seed). Upper block: down cycle with four smoothing steps per level (none on the coarsest level with an exact coarse solve). Lower block: two smoothing steps per level. Residual columns are given for the down cycle only.}
+\label{tab:book}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r r r cccc cccc}
+\toprule
+ & & & & \multicolumn{4}{c}{Median $\rho^\ell_\nu$} & \multicolumn{4}{c}{Contracting (\%)} \\
+\cmidrule(lr){5-8}\cmidrule(lr){9-12}
+Smoother & Params & s/epoch & Acc.\ (\%) & $\ell{=}1$ & 2 & 3 & 4 & $\ell{=}1$ & 2 & 3 & 4 \\
+\midrule
+Jacobi & 966k & 29 & 80.49 & 2.72 & 2.42 & 1.77 & 1.24 & 0 & 0 & 0 & 0 \\
+Smoothing-optimal polynomial & 966k & 28 & 60.98 & 12.88 & 4.80 & 4.99 & 1.66 & 0 & 0 & 0 & 0 \\
+Chebyshev, learned $[a, b]$ & 966k & 31 & 82.12 & 1.26 & 1.70 & 1.40 & 1.20 & 1 & 0 & 0 & 0 \\
+Jacobi, $A + A^\top > 0$ & 1113k & 77 & 76.06 & 7.83 & 2.85 & 2.52 & 1.45 & 0 & 0 & 0 & 0 \\
+Minimal residual, $A + A^\top > 0$ & 1113k & 74 & 80.94 & 0.84 & 0.84 & 0.89 & 0.76 & 100 & 100 & 100 & 100 \\
+Jacobi, exact coarse solve & 817k & 28 & 67.33 & 6.28 & 4.47 & 4.04 & -- & 0 & 0 & 0 & -- \\
+Jacobi, $A + A^\top > 0$, exact coarse solve & 965k & 67 & 79.03 & 5.80 & 2.89 & 1.98 & -- & 0 & 0 & 0 & -- \\
+\midrule
+Down only (MgNet) & 669k & 17 & 81.53 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V-cycle & 1002k & 29 & 81.63 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V, damped correction & 1002k & 34 & 81.29 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V, $P = R^\top$ & 892k & 29 & 81.74 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V, symmetric post-smoothing & 779k & 29 & 27.16 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V, $P = R^\top$ and symmetric post-smoothing & 669k & 29 & 27.75 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V, learned scaling $s$ & 1002k & 31 & 81.32 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Nested iteration (FMG) & 1002k & 41 & 52.52 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Nested iteration (FMG), learning rate 0.1 & 1002k & 44 & 63.27 & -- & -- & -- & -- & -- & -- & -- & -- \\
+V, all options, exact coarse solve & 595k & 36 & 44.45 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}

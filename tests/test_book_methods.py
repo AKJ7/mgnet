@@ -273,6 +273,24 @@ class TestFourierAnalysis(unittest.TestCase):
         self.assertAlmostEqual(result['asymptotic'], 1.0, delta=0.01)
         two = smoothing_analysis([step, step], n=64)
         self.assertAlmostEqual(two['smoothing_per_step'], 0.6, delta=0.01)
+        # One channel: the symbol is a scalar, so its norm is its spectral radius.
+        self.assertAlmostEqual(result['smoothing_norm'], result['smoothing'], places=10)
+
+    def test_norm_bounds_radius_for_nonnormal_symbols(self) -> None:
+        # Two channels with a strictly upper-triangular coupling in B: M^ is nonnormal, so the largest
+        # singular value over the high frequencies exceeds the spectral radius.
+        A = torch.nn.Conv2d(2, 2, 3, padding=1, bias=False)
+        A.weight.data.zero_()
+        A.weight.data[0, 0, 1, 1] = A.weight.data[1, 1, 1, 1] = 1.0
+        step = MGBlockJacobiSmoother(A, 2, 2).eval()
+        step.B.weight.data.zero_()
+        step.B.weight.data[0, 0, 1, 1] = step.B.weight.data[1, 1, 1, 1] = 0.5
+        step.B.weight.data[0, 1, 1, 1] = -4.0
+        for bn in (step.batch_normA, step.batch_normB):
+            bn.eps = 0.0
+        result = smoothing_analysis([step], n=16)
+        self.assertAlmostEqual(result['smoothing'], 0.5, delta=1e-9)
+        self.assertGreater(result['smoothing_norm'], 1.0)
 
     def test_model_analysis(self) -> None:
         for smoother, analysed in (('jacobi', True), ('chebyshev_smoothing', True), ('minimal_residual', False)):

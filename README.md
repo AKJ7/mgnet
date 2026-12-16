@@ -168,6 +168,12 @@ Run inference test (default values already set. Use `--help` option for help):
 ```shell
 PYTHONPATH="${PYTHONPATH}:${PWD}" uv run tests/test_inference.py
 ```
+**Kaggle GPUs:**  
+`experiments/kaggle/make_bundle.sh` packs the code into `dist/mgnet-kaggle.zip`. Upload it as a private Kaggle
+dataset, add it to `experiments/kaggle/mgnet_kaggle.ipynb` (GPU and Internet on), and run the notebook: it
+benchmarks one epoch, then runs one queue of experiments per GPU and archives the results. The scripts read
+`MGNET_DATA` (data directory) and `MGNET_SEED` (seed of the comparison scripts) from the environment.
+
 **Docker:**  
 Build image:
 ```shell

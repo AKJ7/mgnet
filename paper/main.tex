@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\crefname{appendix}{appendix}{appendices}
+\crefname{subappendix}{appendix}{appendices}
+
+\newcommand{\norm}[1]{\lVert #1 \rVert_2}
+\newtheorem{proposition}{Proposition}
+\usetikzlibrary{plotmarks,calc}
+% Validated categorical palette (slots 1-4) and a neutral for reference series.
+\definecolor{series1}{HTML}{257DE0}
+\definecolor{series2}{HTML}{F47230}
+\definecolor{series3}{HTML}{00B894}
+\definecolor{series4}{HTML}{F2A600}
+\definecolor{neutral}{HTML}{4D4D4D}
+\input{generated/results.tex}
+\input{generated/smoothers.tex}
+\input{generated/frequency.tex}
+
+\title{Does a Trained MgNet Reduce Its Residual?\\
+A Numerical-Analysis Audit of a Multigrid-Inspired Network}
+\author{AKJ7}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract.tex}
+\input{sections/introduction.tex}
+\input{sections/background.tex}
+\input{sections/audit.tex}
+\input{sections/method.tex}
+\input{sections/setup.tex}
+\input{sections/results.tex}
+\input{sections/results_adaptive.tex}
+\input{sections/related.tex}
+\input{sections/limitations.tex}
+\input{sections/conclusion.tex}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\input{sections/appendix.tex}
+
+\end{document}

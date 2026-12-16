@@ -34,7 +34,15 @@ def default_device() -> torch.device:
     XPU needs PyTorch's XPU build (`uv sync --group xpu`); the default build only has CUDA.
     :return: The accelerator's device, or the CPU
     """
-    accelerator = torch.accelerator.current_accelerator(check_available=True)
+    try:
+        accelerator = torch.accelerator.current_accelerator(check_available=True)
+    except (AttributeError, TypeError):  # PyTorch without torch.accelerator or its check_available argument
+        if torch.cuda.is_available():
+            accelerator = torch.device('cuda')
+        elif hasattr(torch, 'xpu') and torch.xpu.is_available():
+            accelerator = torch.device('xpu')
+        else:
+            accelerator = None
     return accelerator if accelerator is not None else torch.device('cpu')
 
 

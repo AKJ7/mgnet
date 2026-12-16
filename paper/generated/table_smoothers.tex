@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering\small
+\caption{Learned smoothers on CIFAR-10 (down cycle, four smoothing steps per level unless stated, 5 epochs, batch 128, one seed). Median relative residual after a level\textquotesingle s smoothing and the share of test inputs whose residual contracts. Red-black Gauss--Seidel costs two convolutions of each kind per step; with two steps it matches Jacobi\textquotesingle s four in convolutions.}
+\label{tab:smoothers}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r r r cccc cccc}
+\toprule
+ & & & & \multicolumn{4}{c}{Median $\rho^\ell_\nu$} & \multicolumn{4}{c}{Contracting (\%)} \\
+\cmidrule(lr){5-8}\cmidrule(lr){9-12}
+Smoother & Params & s/epoch & Acc.\ (\%) & $\ell{=}1$ & 2 & 3 & 4 & $\ell{=}1$ & 2 & 3 & 4 \\
+\midrule
+Jacobi & 966k & 30 & 83.19 & 2.73 & 2.32 & 1.54 & 1.07 & 0 & 0 & 0 & 0 \\
+Red-black Gauss--Seidel & 966k & 51 & 79.15 & 2.62 & 2.17 & 1.69 & 1.04 & 0 & 0 & 0 & 0 \\
+Red-black Gauss--Seidel, 2 steps & 669k & 43 & 82.44 & 1.12 & 1.59 & 1.26 & 1.09 & 17 & 0 & 0 & 0 \\
+Two-step, free $w$ & 966k & 32 & 84.29 & 0.91 & 1.59 & 1.19 & 1.03 & 79 & 0 & 0 & 0 \\
+Two-step, $w \in (0, 2)$ & 966k & 30 & 83.84 & 1.01 & 1.60 & 1.16 & 1.03 & 44 & 0 & 0 & 0 \\
+Chebyshev, $[-\rho, \rho]$ & 966k & 31 & 82.57 & 2.89 & 2.17 & 1.67 & 1.04 & 0 & 0 & 0 & 0 \\
+Chebyshev, fourth kind & 966k & 36 & 70.38 & 23.80 & 6.55 & 5.71 & 1.02 & 0 & 0 & 0 & 0 \\
+Minimal residual & 966k & 35 & 82.41 & 0.82 & 0.85 & 0.94 & 0.82 & 100 & 100 & 100 & 100 \\
+Jacobi + penalty & 966k & 52 & 83.25 & 1.31 & 1.33 & 1.04 & 0.94 & 1 & 0 & 26 & 87 \\
+Chebyshev, $[-\rho, \rho]$ + penalty & 966k & 56 & 82.99 & 1.28 & 1.30 & 0.99 & 0.96 & 2 & 0 & 55 & 83 \\
+Chebyshev, fourth kind + penalty & 966k & 54 & 74.84 & 4.48 & 1.59 & 0.80 & 0.92 & 0 & 0 & 86 & 95 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

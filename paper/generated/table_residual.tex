@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Does smoothing shrink the residual? Left: median relative residual $\rho^\ell_\nu = \norm{r^{\ell,\nu}}/\norm{r^{\ell,0}}$ after the last step of each level; values above 1 mean the residual grew. Right: percentage of test inputs whose residual ends below its starting value. Means over the seeds; the standard deviation of the ratios is at most 0.06.}
+\label{tab:residual}
+\begin{tabular}{l cccc cccc}
+\toprule
+ & \multicolumn{4}{c}{Median $\rho^\ell_\nu$} & \multicolumn{4}{c}{Contracting (\%)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Variant & $\ell=1$ & $\ell=2$ & $\ell=3$ & $\ell=4$ & $\ell=1$ & $\ell=2$ & $\ell=3$ & $\ell=4$ \\
+\midrule
+Baseline & 1.55 & 1.65 & 1.29 & 1.04 & 0 & 0 & 0 & 1 \\
+Contraction penalty & 0.87 & 1.02 & 0.75 & 0.48 & 88 & 33 & 95 & 100 \\
+Truncation training & 1.49 & 1.85 & 1.38 & 1.04 & 0 & 0 & 0 & 0 \\
+Penalty + truncation & 0.84 & 1.09 & 0.84 & 0.72 & 96 & 3 & 93 & 100 \\
+\midrule
+Minimal residual & 0.81 & 0.83 & 0.93 & 0.83 & 100 & 100 & 100 & 100 \\
+Minimal residual + truncation & 0.80 & 0.80 & 0.88 & 0.75 & 100 & 100 & 100 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}

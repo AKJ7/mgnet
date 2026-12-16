@@ -1,0 +1,24 @@
+\section{Background: MgNet and multigrid smoothing}
+\label{sec:background}
+
+MgNet~\cite{he2019mgnet} reads a convolutional network as a multigrid solver for a linear system $A u = f$ on an image grid. The input image, after a stem convolution, is the data $f$; the hidden features are the solution $u$, which starts at zero. Each resolution is one grid level.
+
+On level $\ell$ the network applies $\nu_\ell$ smoothing steps. Step $i$ corrects the current solution with a learned smoother applied to the current residual:
+\begin{equation}
+  r^{\ell,i-1} = f^{\ell} - A^{\ell} * u^{\ell,i-1}, \qquad
+  u^{\ell,i} = u^{\ell,i-1} + \sigma\big(B^{\ell,i} * \sigma(r^{\ell,i-1})\big), \quad i = 1, \dots, \nu_\ell .
+  \label{eq:smoothing}
+\end{equation}
+Here $A^\ell$ is a $3\times 3$ convolution shared by every step of the level, $B^{\ell,i}$ is the step's own $3\times 3$ convolution and $\sigma$ is batch normalization followed by a ReLU. Without $\sigma$, \cref{eq:smoothing} is a damped Jacobi-type iteration; with it, it is a ResNet block whose skip connection is the old iterate. Some smoothers below scale the correction by a step factor $w$; in \cref{eq:smoothing}, $w = 1$.
+
+After the last step, the level hands both quantities to the next, coarser grid. The solution is projected with a stride-2 convolution $\Pi$, and the residual is restricted with a stride-2 convolution $R$:
+\begin{equation}
+  u^{\ell+1,0} = \Pi^{\ell+1}_{\ell} * u^{\ell,\nu_\ell}, \qquad
+  f^{\ell+1} = R^{\ell+1}_{\ell} * \big(f^{\ell} - A^{\ell} * u^{\ell,\nu_\ell}\big) + A^{\ell+1} * u^{\ell+1,0} .
+  \label{eq:transfer}
+\end{equation}
+The coarsest level's solution is pooled and classified. The network therefore runs only the downward half of a V-cycle; there is no prolongation back to finer grids.
+
+Classical multigrid often uses fixed pre- and post-smoothing counts~\cite{xu2017amg,hackbusch2016iterative}. The residual is nevertheless a natural stopping signal when computational effort is adapted, and the network already computes it: each step forms $f - A u$, so its norm requires a reduction but no additional convolution. MgNet normally runs a fixed $\nu_\ell$ steps for every input.
+
+The implementation used here is the open-source \texttt{mgnet} package~\cite{mgnetcode}, which follows~\cite{he2019mgnet} with batch normalization in each step and on the outputs of $\Pi$ and $R$.

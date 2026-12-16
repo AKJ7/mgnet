@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Residual-guided stopping against two controls at equal average cost (means over the seeds, $\pm$ standard deviation of the per-seed means), over the operating points ($\tau$ values) whose cost is below 99\% of full depth. \emph{Shuffled}: the same per-level step counts handed to randomly permuted inputs. \emph{Uniform}: uniform truncation interpolated to the same cost. Gains are in accuracy points; the last column is the smallest cost (\% of MACs) at which residual-guided stopping stays within 0.5 points of full depth.}
+\label{tab:adaptive}
+\begin{tabular}{l c c c c c}
+\toprule
+ & & \multicolumn{2}{c}{vs.\ shuffled} & vs.\ uniform & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-5}
+Variant & Points & Mean & Best & Mean & Cost (\%) \\
+\midrule
+Baseline & 5 & $-$0.02 $\pm$ 0.62 & +0.20 & $-$11.04 $\pm$ 3.49 & 100 \\
+Contraction penalty & 8 & $-$0.77 $\pm$ 0.20 & $-$0.01 & $-$3.44 $\pm$ 2.82 & 99 \\
+Truncation training & 4 & +0.57 $\pm$ 0.34 & +0.77 & $-$2.09 $\pm$ 1.06 & 99 \\
+Penalty + truncation & 8 & +0.47 $\pm$ 0.58 & +1.31 & $-$4.45 $\pm$ 0.78 & 98 \\
+\midrule
+Minimal residual & 7 & +1.73 $\pm$ 0.76 & +3.58 & +0.51 $\pm$ 3.27 & 100 \\
+Minimal residual + truncation & 8 & +0.11 $\pm$ 0.01 & +0.51 & +0.00 $\pm$ 0.06 & 84 \\
+\bottomrule
+\end{tabular}
+\end{table}
